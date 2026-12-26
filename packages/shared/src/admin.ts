@@ -1,0 +1,50 @@
+import { z } from 'zod';
+import { phoneSchema } from './auth.js';
+import { rupiahSchema } from './money.js';
+import type { Role } from './session.js';
+
+const label = (message: string) => z.string().trim().min(1, message).max(10, 'Maksimal 10 karakter').toUpperCase();
+const optionalText = z
+  .string()
+  .trim()
+  .max(60, 'Maksimal 60 karakter')
+  .transform((value) => value || null);
+
+export const houseSchema = z.object({
+  block: label('Blok wajib diisi'),
+  number: label('Nomor rumah wajib diisi'),
+  isActive: z.boolean(),
+});
+
+export const residentSchema = z.object({
+  name: z.string().trim().min(2, 'Nama minimal 2 huruf').max(80, 'Nama terlalu panjang'),
+  phone: phoneSchema,
+  role: z.enum(['RESIDENT', 'ADMIN']),
+  isActive: z.boolean(),
+});
+
+export const settingsSchema = z.object({
+  rtName: z.string().trim().min(1, 'Nama RT wajib diisi').max(60, 'Maksimal 60 karakter'),
+  feeAmount: rupiahSchema.catch(0).pipe(z.number().positive('Isi nominal iuran dalam rupiah')),
+  dueDay: z.number().int().min(1, 'Isi tanggal 1 sampai 28').max(28, 'Isi tanggal 1 sampai 28').catch(0).pipe(
+    z.number().positive('Isi tanggal 1 sampai 28'),
+  ),
+  bankName: optionalText,
+  bankAccount: optionalText,
+  bankHolder: optionalText,
+});
+
+export type HouseInput = z.infer<typeof houseSchema>;
+export type ResidentInput = z.infer<typeof residentSchema>;
+export type SettingsInput = z.infer<typeof settingsSchema>;
+
+export type Resident = { id: string; name: string; phone: string; role: Role; isActive: boolean };
+export type House = { id: string; block: string; number: string; isActive: boolean; residents: Resident[] };
+export type AppSettings = {
+  rtName: string;
+  feeAmount: number;
+  dueDay: number;
+  bankName: string | null;
+  bankAccount: string | null;
+  bankHolder: string | null;
+};

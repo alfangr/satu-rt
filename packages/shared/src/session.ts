@@ -1,0 +1,33 @@
+import { z } from 'zod';
+import { phoneSchema, pinSchema } from './auth.js';
+
+export const loginSchema = z.object({ phone: phoneSchema, pin: pinSchema });
+
+export const changePinSchema = z
+  .object({ currentPin: pinSchema, newPin: pinSchema })
+  .refine((value) => value.currentPin !== value.newPin, {
+    path: ['newPin'],
+    message: 'PIN baru harus berbeda dari PIN lama',
+  });
+
+export type Role = 'RESIDENT' | 'ADMIN';
+
+export type SessionUser = {
+  id: string;
+  name: string;
+  role: Role;
+  houseId: string | null;
+  house: { block: string; number: string } | null;
+  mustChangePin: boolean;
+};
+
+/** Error codes returned by the API. The UI translates them. */
+export type AuthErrorCode =
+  | 'INVALID_INPUT'
+  | 'INVALID_CREDENTIALS'
+  | 'LOCKED'
+  | 'UNAUTHENTICATED'
+  | 'PIN_CHANGE_REQUIRED'
+  | 'FORBIDDEN';
+
+export type ErrorCode = AuthErrorCode | 'NOT_FOUND' | 'DUPLICATE_HOUSE' | 'DUPLICATE_PHONE' | 'SELF_CHANGE';

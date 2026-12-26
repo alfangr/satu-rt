@@ -1,0 +1,163 @@
+# SatuRT MVP Plan (approved)
+
+Source of truth: `docs/PRD/MVP.md`. Quoted Indonesian strings are UI copy.
+
+## 1. Stages
+
+| Stage | Result | Checks before reporting |
+| --- | --- | --- |
+| 2 | git, Turborepo + npm workspaces monorepo, TS strict, Supabase SQL migration, supabase-js, sample data | lint, typecheck, migration and seed run |
+| 3 | Tokens and components in `packages/ui`: Button, Input, PinInput, Money, StatusBadge, List, Sheet, Drawer, Dialog, Toast, Skeleton, Empty, Error, Offline | screenshots at 360/430/1440 |
+| 4 | F1: login, change initial PIN, account lock, role and house guards | access control tests |
+| 5 | F2 | tests, screenshots |
+| 6 | F3, F8, cron | billing tests (idempotent, Jakarta month boundary) |
+| 7 | F4, F5, F6 | payment tests (double click, concurrent approval) |
+| 8 | F7, F9 | cash ledger and receipt tests |
+| 9 | PWA, e2e (Playwright), deploy, backup, README | e2e, install test on phones (manual, by the owner) |
+
+### Technical decisions
+
+- **Sessions across domains:** each Next.js app rewrites `/api/*` to `apps/api`, so the httpOnly cookie is first-party. Without this, three `vercel.app` domains make it a third-party cookie, which Safari on iPhone blocks.
+- **Rate limits** are stored in the database because Vercel functions do not share memory.
+- **RLS** is enabled with no policies for `anon` and `authenticated`. The API uses the secret key, which bypasses RLS, so per-house restrictions are enforced and tested in the API.
+- **Cron** `5 17 * * *` UTC (00:05 Jakarta) creates the current month's bill for active houses that do not have one.
+- **Append-only ledger** is enforced by a database trigger that rejects UPDATE and DELETE.
+- **Receipt PDFs** are generated on request from receipt data, not stored as files.
+- Database access uses `supabase-js`, not Prisma (decided after stage 2). Multi-step operations (approval, cash, reversal, rate limit counting) are SQL functions called through `rpc`.
+- Migrations are SQL files in `supabase/migrations/`.
+
+## 2. Database schema
+
+```
+settings          id=1, rt_name, fee_amount int, due_day int(1..28), bank_name,
+                  bank_account, bank_holder, qris_path, updated_at
+houses            id, block, number, is_active            UNIQUE(block, number)
+users             id, house_id?, name, phone UNIQUE, pin_hash, role(RESIDENT|ADMIN),
+                  is_active, must_change_pin, failed_attempts, locked_until, session_version
+bills             id, house_id, period date, amount int, due_date date,
+                  status(UNPAID|PENDING|PAID)             UNIQUE(house_id, period)
+payments          id, house_id, method(QRIS|TRANSFER|CASH), total int, proof_path?,
+                  status(PENDING|APPROVED|REJECTED|VOIDED), reject_reason?,
+                  created_by, verified_by?, verified_at?, idempotency_key UNIQUE
+payment_bills     id, payment_id, bill_id?, period, amount, active bool
+                  UNIQUE(bill_id) WHERE active
+ledger_entries    id, type(OPENING|INCOME|EXPENSE), category, description, amount int,
+                  date, payment_id? UNIQUE, house_id?, attachment_path?,
+                  reversal_of? UNIQUE, reason?, created_by
+receipts          id, number UNIQUE, payment_id UNIQUE, issued_at, voided_at?
+receipt_counters  period, last_number
+audit_logs        id, actor_id, action, entity, entity_id, data jsonb, created_at
+rate_limits       key, window_start, count
+```
+
+- Overdue is not a stored status. It is derived: `UNPAID` and today (Jakarta) is past `due_date`.
+- Approval: one transaction, starting with `UPDATE ... WHERE status='PENDING'`. A second click changes nothing.
+- Paying in advance creates the future bill when the proof is submitted, locking the amount. If rejected, that future bill is deleted and the history stays in `payment_bills`.
+
+## 3. Design tokens
+
+| Token | Value | Contrast |
+| --- | --- | --- |
+| bg / surface | `#FAF8F4` / `#FFFFFF` | |
+| text / muted | `#1F1D1A` / `#5C574F` | 15.9 / 6.8 on bg |
+| line / control | `#E4DFD6` / `#8A8378` | input border 3.5 |
+| primary / pressed | `#14503A` / `#0F3D2C` | white text 9.4 |
+| paid ("Lunas") | `#1B6B3A` on `#E6F2EA` | 5.7 |
+| pending ("Menunggu") | `#7F4C00` on `#FBF0D9` | 6.3 |
+| overdue ("Menunggak") | `#A8261B` on `#FBE9E7` | 6.1 |
+
+- Font: Plus Jakarta Sans. Sizes 16 / 18 / 20 / 24 / 32. Weights 400, 600, 700. Rupiah uses `tabular-nums`.
+- Spacing: 4, 8, 12, 16, 24, 32, 48.
+- Radius: 6 (inputs, buttons), 10 (sheet, dialog), full only for status badges.
+- Shadow: only for layers above the page (sheet, drawer, dialog, toast).
+- Duration: press 100ms, page 200ms, sheet and drawer 250ms, total amount 250ms, ease-out.
+- Touch targets: at least 44px, primary button 52px.
+- A bill not yet due shows neutral text "Belum dibayar", with no status color.
+
+## 4. Wireframes
+
+Labels inside the wireframes are UI copy.
+
+### Resident: home
+
+```
+RT 05 · Blok A No. 12
+------------------------------
+Harus dibayar
+Rp150.000                      (sample)
+2 bulan · 1 menunggak
+[          Bayar iuran          ]
+------------------------------
+November 2026        Menunggak
+Desember 2026    Belum dibayar
+------------------------------
+Saldo kas RT         Rp...   >
+------------------------------
+Beranda   Tagihan   Kas   Akun
+```
+
+### Resident: pay
+
+```
+< Bayar iuran
+[x] November 2026     Rp...
+[x] Desember 2026     Rp...
+[ ] Januari 2027      Rp...
+------------------------------
+Total                 Rp...
+( QRIS )  ( Transfer )
+[QRIS image / account number, Salin]
+[ Pilih foto bukti ]  preview, progress
+[          Kirim bukti          ]
+```
+
+The oldest month is preselected. Months are chosen in order, with no gaps.
+
+### Resident: bills, cash, account
+
+```
+Tagihan: list by year, status with text, "Lihat kuitansi", rejection reason + "Unggah ulang"
+Kas:     balance | month picker | in, out | entries (A-12, Iuran Nov 2026)
+Akun:    name, house, change PIN, install app, log out
+```
+
+### Admin: overview (desktop)
+
+```
++-----------------------------------------------+------------+
+| Menunggu verifikasi (3)                       | Ringkasan  |
+| A-12  2 bulan  Rp...   [Periksa]              | Warga      |
+| B-03  1 bulan  Rp...   [Periksa]              | Tagihan    |
+|-----------------------------------------------| Verifikasi |
+| Saldo kas  Rp...        [Catat pengeluaran]   | Kas        |
+|-----------------------------------------------| Pengaturan |
+| Menunggak: 7 rumah, Rp...              [Lihat]| Keluar     |
++-----------------------------------------------+------------+
+```
+
+### Admin: other pages
+
+```
+Verifikasi: queue | detail: proof photo, months, total, [Tolak] [Setujui]
+Warga:      search, houses, occupants, add/edit, reset PIN
+Tagihan:    month/status filter, [Catat tunai], [Input tunggakan lama]
+Kas:        balance, month filter, list, [Catat pemasukan] [Catat pengeluaran], reverse entry
+```
+
+On phones the menu button at the top right opens a drawer from the right, and tables become lists.
+
+## 5. Decisions from review
+
+1. A "Pengaturan" menu is added to the admin app for fee, due day, bank account and QRIS.
+2. Reversing a dues income entry voids the payment, returns the bills to unpaid and marks the receipt void.
+3. For old arrears the admin enters the amount, prefilled with the current fee.
+4. The owner creates `.env*` files; session permissions block the agent from doing so.
+5. The owner adds the GitHub Actions workflow files from content the agent provides.
+6. The owner has a Supabase project. No local Docker database is needed for their setup.
+
+### Assumptions (apply unless corrected)
+
+- A house added mid-month is billed for the current month. Inactive houses are not billed.
+- Changing the due day does not change bills already issued.
+- All residents can open expense attachments (JPG, PNG or PDF, max 5 MB).
+- There is a single opening balance entry, corrected with a reversal entry.

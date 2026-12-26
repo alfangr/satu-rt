@@ -1,0 +1,27 @@
+import { HttpException, HttpStatus } from '@nestjs/common';
+import type { ErrorCode } from '@satu-rt/shared';
+
+export class AppError extends HttpException {
+  constructor(
+    readonly code: ErrorCode,
+    status: HttpStatus,
+  ) {
+    super({ code }, status);
+  }
+}
+
+type DbError = { code?: string; message: string };
+
+/** Returns the data, or turns known database errors into API errors. */
+export function unwrap<T>(result: { data: T; error: DbError | null }): T {
+  const { error } = result;
+  if (!error) return result.data;
+  if (error.code === '23505' && error.message.includes('houses_block_number')) {
+    throw new AppError('DUPLICATE_HOUSE', HttpStatus.CONFLICT);
+  }
+  if (error.code === '23505' && error.message.includes('users_phone')) {
+    throw new AppError('DUPLICATE_PHONE', HttpStatus.CONFLICT);
+  }
+  if (error.message.includes('NOT_FOUND')) throw new AppError('NOT_FOUND', HttpStatus.NOT_FOUND);
+  throw new Error(error.message);
+}
