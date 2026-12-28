@@ -1,10 +1,14 @@
 'use client';
 
-import { currentPeriod, displayStatus, formatPeriod, type AdminBill } from '@satu-rt/shared';
+import { currentPeriod, displayStatus, formatPeriod, type AdminBill, type House } from '@satu-rt/shared';
 import { Button, EmptyState, ErrorState, List, ListItem, ListSkeleton, Money, Select, StatusBadge, useResource, useToast } from '@satu-rt/ui';
 import { useState } from 'react';
 import { ArrearForm, periodOptions } from '../../../components/arrear-form';
 import { groupByHouse, houseLabel } from '../../../components/arrears';
+import { CashForm } from '../../../components/cash-form';
+import { DuesBook } from '../../../components/dues-book';
+import { Legend, PageHeader, Panel } from '../../../components/layout-parts';
+import { useIsWide } from '../../../components/use-is-wide';
 
 function Overdue() {
   const { data, failed, reload } = useResource<AdminBill[]>('/admin/bills/overdue');
@@ -83,44 +87,98 @@ function ByMonth() {
   );
 }
 
+function Book() {
+  const thisYear = Number(currentPeriod().slice(0, 4));
+  const [year, setYear] = useState(String(thisYear));
+  const houses = useResource<House[]>('/admin/houses');
+  const bills = useResource<AdminBill[]>(`/admin/bills?year=${year}`);
+  const failed = houses.failed || bills.failed;
+
+  return (
+    <>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="w-40">
+          <Select
+            label="Tahun"
+            value={year}
+            options={Array.from({ length: 6 }, (_, index) => String(thisYear + 1 - index)).map((value) => ({ value, label: value }))}
+            onChange={(event) => setYear(event.target.value)}
+          />
+        </div>
+        <Legend />
+      </div>
+      {failed && (
+        <ErrorState
+          onRetry={() => {
+            void houses.reload();
+            void bills.reload();
+          }}
+        />
+      )}
+      {(!houses.data || !bills.data) && !failed && <ListSkeleton rows={4} />}
+      {houses.data?.length === 0 && <EmptyState title="Belum ada rumah" description="Tambahkan rumah di menu Warga." />}
+      {houses.data && houses.data.length > 0 && bills.data && (
+        <DuesBook year={year} houses={houses.data} bills={bills.data} />
+      )}
+    </>
+  );
+}
+
 const tabs = [
+  { id: 'book', label: 'Buku iuran' },
   { id: 'overdue', label: 'Tunggakan' },
-  { id: 'month', label: 'Per bulan' },
 ] as const;
 
 export default function BillsPage() {
   const toast = useToast();
-  const [tab, setTab] = useState<(typeof tabs)[number]['id']>('overdue');
+  const wide = useIsWide();
+  const [tab, setTab] = useState<(typeof tabs)[number]['id']>('book');
   const [adding, setAdding] = useState(false);
+  const [cash, setCash] = useState(false);
   // Changing the key reloads the lists after a new bill is saved.
   const [version, setVersion] = useState(0);
+  const saved = (message: string) => {
+    setAdding(false);
+    setCash(false);
+    setVersion((value) => value + 1);
+    toast.success(message);
+  };
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">Tagihan</h1>
-        <Button variant="secondary" onClick={() => setAdding(true)}>
-          Input tunggakan lama
-        </Button>
-      </div>
-      <div className="flex gap-2">
+    <div className="flex flex-col gap-5">
+      <PageHeader
+        title="Tagihan"
+        actions={
+          <>
+            <Button variant="secondary" onClick={() => setAdding(true)}>
+              Input tunggakan lama
+            </Button>
+            <Button onClick={() => setCash(true)}>Catat tunai</Button>
+          </>
+        }
+      />
+      <div className="flex gap-6 border-b border-line">
         {tabs.map(({ id, label }) => (
-          <Button key={id} variant={tab === id ? 'primary' : 'secondary'} aria-pressed={tab === id} onClick={() => setTab(id)}>
+          <button
+            key={id}
+            type="button"
+            aria-pressed={tab === id}
+            onClick={() => setTab(id)}
+            className={`-mb-px min-h-12 cursor-pointer border-b-2 text-lg focus-visible:outline-2 focus-visible:outline-primary ${
+              tab === id ? 'border-primary font-bold text-primary' : 'border-transparent text-muted'
+            }`}
+          >
             {label}
-          </Button>
+          </button>
         ))}
       </div>
-      {tab === 'overdue' ? <Overdue key={version} /> : <ByMonth key={version} />}
-      {adding && (
-        <ArrearForm
-          onClose={() => setAdding(false)}
-          onSaved={() => {
-            setAdding(false);
-            setVersion((value) => value + 1);
-            toast.success('Tagihan disimpan');
-          }}
-        />
-      )}
+      <Panel>
+        {tab === 'overdue' && <Overdue key={version} />}
+        {/* A twelve column book does not fit a phone, so it lists one month instead. */}
+        {tab === 'book' && (wide ? <Book key={version} /> : <ByMonth key={version} />)}
+      </Panel>
+      {cash && <CashForm onClose={() => setCash(false)} onSaved={() => saved('Pembayaran tunai dicatat')} />}
+      {adding && <ArrearForm onClose={() => setAdding(false)} onSaved={() => saved('Tagihan disimpan')} />}
     </div>
   );
 }

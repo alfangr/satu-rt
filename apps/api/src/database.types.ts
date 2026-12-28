@@ -252,20 +252,40 @@ isOneToOne: false
 "admin_save_house":
 { Args: { "p_actor": string,"p_block": string,"p_id": string,"p_is_active": boolean,"p_number": string }; Returns: string
                            },
+"admin_save_qris":
+{ Args: { "p_actor": string,"p_path": string }; Returns: undefined
+                           },
 "admin_save_resident":
 { Args: { "p_actor": string,"p_house_id": string,"p_id": string,"p_is_active": boolean,"p_name": string,"p_phone": string,"p_pin_hash": string,"p_role": Database["public"]['Enums']["Role"] }; Returns: string
                            },
 "admin_save_settings":
 { Args: { "p_actor": string,"p_bank_account": string,"p_bank_holder": string,"p_bank_name": string,"p_due_day": number,"p_fee_amount": number,"p_rt_name": string }; Returns: undefined
                            },
+"approve_payment":
+{ Args: { "p_actor": string,"p_payment_id": string,"p_today": string }; Returns: undefined
+                           },
 "claim_login_attempt":
 { Args: { "p_user_id": string }; Returns: number
+                           },
+"create_payment":
+{ Args: { "p_count": number,"p_current": string,"p_expected_total": number,"p_house_id": string,"p_key": string,"p_method": Database["public"]['Enums']["PaymentMethod"],"p_proof_path": string,"p_user_id": string }; Returns: string
                            },
 "generate_bills":
 { Args: { "p_period": string }; Returns: number
                            },
 "hit_rate_limit":
 { Args: { "p_key": string,"p_max": number,"p_window_seconds": number }; Returns: boolean
+                           },
+"payable_months":
+{ Args: { "p_current": string,"p_house_id": string }; Returns: {
+              "amount": number,"bill_id": string,"due_date": string,"period": string
+            }[]
+                           },
+"record_cash_payment":
+{ Args: { "p_actor": string,"p_count": number,"p_current": string,"p_expected_total": number,"p_house_id": string,"p_key": string,"p_today": string }; Returns: string
+                           },
+"reject_payment":
+{ Args: { "p_actor": string,"p_current": string,"p_payment_id": string,"p_reason": string }; Returns: undefined
                            }
           }
           Enums: {

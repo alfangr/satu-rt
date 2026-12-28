@@ -12,10 +12,14 @@ import { AdminBillsController, BillsController, CronController } from './billing
 import { BillingRepository } from './billing/billing.repository.js';
 import { BillingService } from './billing/billing.service.js';
 import { HealthController } from './health.controller.js';
+import { AdminPaymentsController, PaymentsController } from './payments/payments.controller.js';
+import { PaymentsRepository } from './payments/payments.repository.js';
+import { PaymentsService } from './payments/payments.service.js';
+import { StorageService } from './storage.service.js';
 import { SupabaseService } from './supabase.service.js';
 
 @Module({
-  controllers: [HealthController, AuthController, AdminController, BillsController, AdminBillsController, CronController],
+  controllers: [HealthController, AuthController, AdminController, BillsController, AdminBillsController, CronController, PaymentsController, AdminPaymentsController],
   providers: [
     SupabaseService,
     AuthRepository,
@@ -25,6 +29,9 @@ import { SupabaseService } from './supabase.service.js';
     AdminService,
     BillingRepository,
     BillingService,
+    StorageService,
+    PaymentsRepository,
+    PaymentsService,
     // Global and fail-closed: routes are private unless marked @Public().
     { provide: APP_GUARD, useClass: AuthGuard },
   ],

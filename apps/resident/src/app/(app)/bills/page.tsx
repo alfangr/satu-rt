@@ -2,6 +2,7 @@
 
 import { displayStatus, formatPeriod, type Bill } from '@satu-rt/shared';
 import { EmptyState, ErrorState, List, ListItem, ListSkeleton, Money, StatusBadge, useResource } from '@satu-rt/ui';
+import { RejectionNotice } from '../../../components/rejection-notice';
 
 export default function BillsPage() {
   const { data, failed, reload } = useResource<{ bills: Bill[] }>('/bills');
@@ -10,6 +11,7 @@ export default function BillsPage() {
   return (
     <div className="flex flex-col gap-4">
       <h1 className="text-2xl font-bold">Tagihan</h1>
+      <RejectionNotice />
       {failed && <ErrorState onRetry={reload} />}
       {!data && !failed && <ListSkeleton rows={4} />}
       {data?.bills.length === 0 && (

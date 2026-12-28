@@ -124,16 +124,20 @@ Akun:    name, house, change PIN, install app, log out
 ### Admin: overview (desktop)
 
 ```
-+-----------------------------------------------+------------+
-| Menunggu verifikasi (3)                       | Ringkasan  |
-| A-12  2 bulan  Rp...   [Periksa]              | Warga      |
-| B-03  1 bulan  Rp...   [Periksa]              | Tagihan    |
-|-----------------------------------------------| Verifikasi |
-| Saldo kas  Rp...        [Catat pengeluaran]   | Kas        |
-|-----------------------------------------------| Pengaturan |
-| Menunggak: 7 rumah, Rp...              [Lihat]| Keluar     |
-+-----------------------------------------------+------------+
++------------+-----------------------------------------------+
+| Ringkasan  | Menunggu verifikasi (3)                       |
+| Warga      | A-12  2 bulan  Rp...   [Periksa]              |
+| Tagihan    | B-03  1 bulan  Rp...   [Periksa]              |
+| Verifikasi |-----------------------------------------------|
+| Kas        | Saldo kas  Rp...        [Catat pengeluaran]   |
+| Pengaturan |-----------------------------------------------|
+| Keluar     | Menunggak: 7 rumah, Rp...              [Lihat]|
++------------+-----------------------------------------------+
 ```
+
+The admin screens were redesigned on 2026-12-29: a dark green menu on the left; an overview with the verification
+queue, this month's collection and a house map by block; a dues book (houses by months) under Tagihan; and a
+queue beside the proof photo under Verifikasi. The cash balance joins the overview with the cash ledger.
 
 ### Admin: other pages
 
@@ -144,7 +148,7 @@ Tagihan:    month/status filter, [Catat tunai], [Input tunggakan lama]
 Kas:        balance, month filter, list, [Catat pemasukan] [Catat pengeluaran], reverse entry
 ```
 
-On phones the menu button at the top right opens a drawer from the right, and tables become lists.
+On phones the menu button at the top left opens a drawer from the left, and tables become lists.
 
 ## 5. Decisions from review
 

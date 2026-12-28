@@ -16,6 +16,22 @@ export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   block?: boolean;
 };
 
+export function buttonClass({
+  variant = 'primary',
+  size = 'md',
+  block = false,
+}: Pick<ButtonProps, 'variant' | 'size' | 'block'> = {}) {
+  return clsx(
+    'inline-flex cursor-pointer items-center justify-center gap-2 rounded-control px-4 font-semibold',
+    'transition-transform duration-100 ease-out active:scale-[0.98] motion-reduce:transform-none',
+    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
+    'disabled:cursor-not-allowed disabled:opacity-50',
+    size === 'lg' ? 'min-h-13 text-lg' : 'min-h-11 text-base',
+    block && 'w-full',
+    variants[variant],
+  );
+}
+
 export function Button({
   variant = 'primary',
   size = 'md',
@@ -32,16 +48,7 @@ export function Button({
       type={type}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
-      className={clsx(
-        'inline-flex cursor-pointer items-center justify-center gap-2 rounded-control px-4 font-semibold',
-        'transition-transform duration-100 ease-out active:scale-[0.98] motion-reduce:transform-none',
-        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
-        'disabled:cursor-not-allowed disabled:opacity-50',
-        size === 'lg' ? 'min-h-13 text-lg' : 'min-h-11 text-base',
-        block && 'w-full',
-        variants[variant],
-        className,
-      )}
+      className={clsx(buttonClass({ variant, size, block }), className)}
       {...props}
     >
       {loading && <LoaderCircle aria-hidden className="size-5 animate-spin motion-reduce:animate-none" />}

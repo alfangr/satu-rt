@@ -30,8 +30,10 @@ export class AdminBillsController {
     return this.billing.overdue();
   }
 
+  /** One month with `?period=YYYY-MM`, or a whole year with `?year=YYYY`. */
   @Get()
-  byPeriod(@Query('period') period: unknown) {
+  list(@Query('period') period: unknown, @Query('year') year: unknown) {
+    if (typeof year === 'string' && /^20\d{2}$/.test(year)) return this.repository.listByYear(year);
     const parsed = periodSchema.safeParse(period);
     if (!parsed.success) throw new AppError('INVALID_INPUT', HttpStatus.BAD_REQUEST);
     return this.repository.listByPeriod(parsed.data);

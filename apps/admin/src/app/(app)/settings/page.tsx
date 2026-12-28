@@ -4,6 +4,8 @@ import { settingsSchema, type AppSettings } from '@satu-rt/shared';
 import { api, Button, ConfirmDialog, ErrorState, errorMessages, Input, ListSkeleton, useOnline, useResource, useToast } from '@satu-rt/ui';
 import { useState, type FormEvent } from 'react';
 import { fieldErrors, FormError } from '../../../components/forms';
+import { PageHeader, Panel } from '../../../components/layout-parts';
+import { QrisSettings } from '../../../components/qris-settings';
 
 function SettingsForm({ settings }: { settings: AppSettings | null }) {
   const toast = useToast();
@@ -53,14 +55,18 @@ function SettingsForm({ settings }: { settings: AppSettings | null }) {
   }
 
   return (
-    <form onSubmit={submit} noValidate className="flex max-w-md flex-col gap-4">
+    <form onSubmit={submit} noValidate className="flex flex-col gap-5">
+      <Panel title="Iuran">
       {field('rtName', 'Nama RT')}
       {field('feeAmount', 'Iuran per bulan (Rp)', true, 'Berlaku untuk semua rumah. Tagihan lama tidak berubah.')}
       {field('dueDay', 'Tanggal jatuh tempo', true, 'Tanggal 1 sampai 28.')}
-      <h2 className="mt-4 text-xl font-bold">Rekening RT</h2>
+      </Panel>
+      <Panel title="Rekening RT">
+      <p className="text-muted">Warga melihat rekening ini saat memilih bayar lewat transfer.</p>
       {field('bankName', 'Nama bank')}
       {field('bankAccount', 'Nomor rekening', true)}
       {field('bankHolder', 'Atas nama')}
+      </Panel>
       <FormError>{errors.form}</FormError>
       <Button type="submit" size="lg" disabled={!online}>
         Simpan pengaturan
@@ -82,11 +88,20 @@ function SettingsForm({ settings }: { settings: AppSettings | null }) {
 export default function SettingsPage() {
   const { data, failed, reload } = useResource<{ settings: AppSettings | null }>('/admin/settings');
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-bold">Pengaturan</h1>
+    <div className="flex flex-col gap-5">
+      <PageHeader title="Pengaturan" />
       {failed && <ErrorState onRetry={reload} />}
       {!data && !failed && <ListSkeleton />}
-      {data && <SettingsForm settings={data.settings} />}
+      {data && (
+        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
+          <SettingsForm settings={data.settings} />
+          {data.settings && (
+            <Panel>
+              <QrisSettings />
+            </Panel>
+          )}
+        </div>
+      )}
     </div>
   );
 }

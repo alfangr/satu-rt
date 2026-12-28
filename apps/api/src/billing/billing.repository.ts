@@ -47,6 +47,14 @@ export class BillingRepository {
     return rows.map(toAdminBill);
   }
 
+  async listByYear(year: string): Promise<AdminBill[]> {
+    const rows = await readAll<AdminBillRow>((from, to) =>
+      this.supabase.db.from('bills').select(adminColumns).gte('period', `${year}-01-01`).lte('period', `${year}-12-01`)
+        .order('id').range(from, to),
+    );
+    return rows.map(toAdminBill);
+  }
+
   /** Unpaid bills whose due date is before `today`, oldest first. */
   async listOverdue(today: string): Promise<AdminBill[]> {
     const rows = await readAll<AdminBillRow>((from, to) =>

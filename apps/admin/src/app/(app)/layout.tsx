@@ -1,48 +1,60 @@
 'use client';
 
-import { api, Button, ConfirmDialog, Drawer, SessionGate, useToast } from '@satu-rt/ui';
+import type { AdminPayment, AppSettings, SessionUser } from '@satu-rt/shared';
+import { api, ConfirmDialog, Drawer, SessionGate, useResource, useToast } from '@satu-rt/ui';
 import { clsx } from 'clsx';
-import { BadgeCheck, LayoutList, LogOut, Menu, Receipt, Settings, Users, Wallet } from 'lucide-react';
+import { BadgeCheck, BookOpen, House, LogOut, Menu, Settings, Users, Wallet } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { PAYMENTS_CHANGED } from '../../components/events';
 
-const menu = [
-  { href: '/', label: 'Ringkasan', Icon: LayoutList },
-  { href: '/residents', label: 'Warga', Icon: Users },
-  { href: '/bills', label: 'Tagihan', Icon: Receipt },
-  { href: '/verification', label: 'Verifikasi', Icon: BadgeCheck },
-  { href: '/cash', label: 'Kas', Icon: Wallet },
-  { href: '/settings', label: 'Pengaturan', Icon: Settings },
+const groups = [
+  // Daily work first, then the records behind it.
+  [
+      { href: '/', label: 'Ringkasan', Icon: House },
+      { href: '/verification', label: 'Verifikasi', Icon: BadgeCheck },
+      { href: '/bills', label: 'Tagihan', Icon: BookOpen },
+      { href: '/cash', label: 'Kas', Icon: Wallet },
+  ],
+  [
+      { href: '/residents', label: 'Warga', Icon: Users },
+      { href: '/settings', label: 'Pengaturan', Icon: Settings },
+  ],
 ];
 
-function Navigation({ onNavigate, onSignOut }: { onNavigate?: () => void; onSignOut: () => void }) {
+/** The dark green menu, shared by the desktop sidebar and the phone drawer. */
+function Navigation({ waiting, onNavigate, onSignOut }: { waiting: number; onNavigate?: () => void; onSignOut: () => void }) {
   const pathname = usePathname();
+  const item = 'flex min-h-12 items-center gap-3 rounded-control px-3 focus-visible:outline-2 focus-visible:outline-surface';
   return (
-    <nav aria-label="Menu utama" className="flex flex-col gap-1">
-      {menu.map(({ href, label, Icon }) => {
-        const active = href === '/' ? pathname === '/' : pathname.startsWith(href);
-        return (
-          <Link
-            key={href}
-            href={href}
-            onClick={onNavigate}
-            aria-current={active ? 'page' : undefined}
-            className={clsx(
-              'flex min-h-11 items-center gap-3 rounded-control px-3',
-              active ? 'bg-primary font-bold text-surface' : 'text-text hover:bg-bg',
-            )}
-          >
-            <Icon aria-hidden className="size-5" />
-            {label}
-          </Link>
-        );
-      })}
-      <button
-        type="button"
-        onClick={onSignOut}
-        className="flex min-h-11 cursor-pointer items-center gap-3 rounded-control px-3 text-left hover:bg-bg"
-      >
+    <nav aria-label="Menu utama" className="flex flex-1 flex-col gap-5">
+      {groups.map((items, index) => (
+        <div key={index} className={clsx('flex flex-col gap-1', index > 0 && 'border-t border-surface/25 pt-5')}>
+          {items.map(({ href, label, Icon }) => {
+            const active = href === '/' ? pathname === '/' : pathname.startsWith(href);
+            return (
+              <Link
+                key={href}
+                href={href}
+                onClick={onNavigate}
+                aria-current={active ? 'page' : undefined}
+                className={clsx(item, active ? 'bg-surface font-bold text-primary' : 'hover:bg-primary-pressed')}
+              >
+                <Icon aria-hidden className="size-5" />
+                <span className="flex-1">{label}</span>
+                {href === '/verification' && waiting > 0 && (
+                  <span className="min-w-7 rounded-full bg-pending-bg px-2 text-center font-bold text-pending">
+                    {waiting}
+                    <span className="sr-only"> menunggu</span>
+                  </span>
+                )}
+              </Link>
+            );
+          })}
+        </div>
+      ))}
+      <button type="button" onClick={onSignOut} className={clsx(item, 'mt-auto cursor-pointer text-left hover:bg-primary-pressed')}>
         <LogOut aria-hidden className="size-5" />
         Keluar
       </button>
@@ -50,11 +62,24 @@ function Navigation({ onNavigate, onSignOut }: { onNavigate?: () => void; onSign
   );
 }
 
-export default function AppLayout({ children }: { children: ReactNode }) {
+function Shell({ user, children }: { user: SessionUser; children: ReactNode }) {
   const router = useRouter();
+  const pathname = usePathname();
   const toast = useToast();
+  const settings = useResource<{ settings: AppSettings | null }>('/admin/settings');
+  const pending = useResource<AdminPayment[]>('/admin/payments');
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  const rtName = settings.data?.settings?.rtName ?? 'SatuRT';
+  const waiting = pending.data?.length ?? 0;
+
+  const refresh = pending.reload;
+  useEffect(() => {
+    void refresh();
+    const listener = () => void refresh();
+    window.addEventListener(PAYMENTS_CHANGED, listener);
+    return () => window.removeEventListener(PAYMENTS_CHANGED, listener);
+  }, [pathname, refresh]);
 
   async function signOut() {
     const result = await api('/auth/logout', undefined, 'POST');
@@ -68,38 +93,53 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     setConfirming(true);
   };
 
+  const identity = (
+    <div className="px-3">
+      <p className="text-xl font-bold break-words">{rtName}</p>
+      <p className="text-surface/70">{user.name}</p>
+    </div>
+  );
+
+  return (
+    <div className="min-h-dvh lg:pl-64">
+      <header className="sticky top-0 z-10 flex items-center gap-3 bg-primary px-4 py-2 text-surface lg:hidden">
+        <button
+          type="button"
+          onClick={() => setMenuOpen(true)}
+          className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-control border border-surface/40 px-3 font-semibold focus-visible:outline-2 focus-visible:outline-surface"
+        >
+          <Menu aria-hidden className="size-5" />
+          Menu
+          {waiting > 0 && <span className="rounded-full bg-pending-bg px-2 text-pending">{waiting}</span>}
+        </button>
+        <span className="truncate font-bold">{rtName}</span>
+      </header>
+      <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col gap-6 overflow-y-auto bg-primary p-3 pt-5 text-surface lg:flex">
+        {identity}
+        <Navigation waiting={waiting} onSignOut={askSignOut} />
+      </aside>
+      <main className="mx-auto max-w-6xl p-4 lg:p-8">{children}</main>
+      <Drawer open={menuOpen} onClose={() => setMenuOpen(false)} title="Menu" brand>
+        {identity}
+        <Navigation waiting={waiting} onNavigate={() => setMenuOpen(false)} onSignOut={askSignOut} />
+      </Drawer>
+      <ConfirmDialog
+        open={confirming}
+        onClose={() => setConfirming(false)}
+        onConfirm={signOut}
+        title="Keluar dari aplikasi?"
+        confirmLabel="Keluar"
+        danger
+      />
+    </div>
+  );
+}
+
+export default function AppLayout({ children }: { children: ReactNode }) {
+  const router = useRouter();
   return (
     <SessionGate role="ADMIN" redirect={router.replace}>
-      {(user) => (
-        <div className="min-h-dvh lg:pr-64">
-          <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-line bg-surface px-4 py-2 lg:hidden">
-            <span className="font-bold">SatuRT Pengurus</span>
-            <Button variant="secondary" onClick={() => setMenuOpen(true)}>
-              <Menu aria-hidden className="size-5" />
-              Menu
-            </Button>
-          </header>
-          <aside className="fixed inset-y-0 right-0 hidden w-64 flex-col gap-4 overflow-y-auto border-l border-line bg-surface p-4 lg:flex">
-            <div>
-              <p className="text-lg font-bold">SatuRT Pengurus</p>
-              <p className="text-muted">{user.name}</p>
-            </div>
-            <Navigation onSignOut={askSignOut} />
-          </aside>
-          <main className="mx-auto max-w-4xl p-4 lg:p-8">{children}</main>
-          <Drawer open={menuOpen} onClose={() => setMenuOpen(false)} title="Menu">
-            <Navigation onNavigate={() => setMenuOpen(false)} onSignOut={askSignOut} />
-          </Drawer>
-          <ConfirmDialog
-            open={confirming}
-            onClose={() => setConfirming(false)}
-            onConfirm={signOut}
-            title="Keluar dari aplikasi?"
-            confirmLabel="Keluar"
-            danger
-          />
-        </div>
-      )}
+      {(user) => <Shell user={user}>{children}</Shell>}
     </SessionGate>
   );
 }

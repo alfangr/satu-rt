@@ -11,6 +11,8 @@ export type OverlayProps = {
   onClose: () => void;
   title: string;
   children?: ReactNode;
+  /** Dark green surface, for the admin menu. */
+  brand?: boolean;
 };
 
 const layouts = {
@@ -27,15 +29,15 @@ const layouts = {
     shown: { y: 0 },
   },
   drawer: {
-    wrapper: 'items-stretch justify-end',
+    wrapper: 'items-stretch justify-start',
     panel: 'w-72 max-w-[85vw]',
-    hidden: { x: '100%' },
+    hidden: { x: '-100%' },
     shown: { x: 0 },
   },
 };
 
 /** The native dialog gives focus trapping and Escape; Motion animates its contents. */
-function Overlay({ open, onClose, title, children, kind }: OverlayProps & { kind: keyof typeof layouts }) {
+function Overlay({ open, onClose, title, children, brand, kind }: OverlayProps & { kind: keyof typeof layouts }) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const [mounted, setMounted] = useState(open);
@@ -77,7 +79,11 @@ function Overlay({ open, onClose, title, children, kind }: OverlayProps & { kind
               exit={{ opacity: 0, transition: { duration: 0.15 } }}
             />
             <motion.div
-              className={clsx('relative flex max-h-full flex-col gap-4 overflow-y-auto bg-surface p-4 shadow-layer', layout.panel)}
+              className={clsx(
+                'relative flex max-h-full flex-col gap-4 overflow-y-auto p-4 shadow-layer',
+                brand ? 'bg-primary text-surface [&_button]:outline-surface' : 'bg-surface',
+                layout.panel,
+              )}
               initial={layout.hidden}
               animate={layout.shown}
               exit={{ ...layout.hidden, transition: { duration: 0.15 } }}

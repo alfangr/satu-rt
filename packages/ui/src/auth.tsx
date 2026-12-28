@@ -26,6 +26,11 @@ export async function api<T>(path: string, body?: unknown, method = body ? 'POST
 
 export const errorMessages: Record<ErrorCode | 'NETWORK', string> = {
   NOT_FOUND: 'Data tidak ditemukan.',
+  NO_HOUSE: 'Akun ini belum terhubung ke rumah.',
+  ALREADY_PROCESSED: 'Pembayaran ini sudah diproses.',
+  AMOUNT_CHANGED: 'Tagihan berubah. Periksa total, lalu kirim lagi.',
+  NOTHING_TO_PAY: 'Tidak ada bulan yang bisa dibayar.',
+  INVALID_PROOF: 'Foto tidak bisa dipakai. Pilih foto JPG atau PNG.',
   DUPLICATE_BILL: 'Tagihan bulan itu sudah ada untuk rumah ini.',
   FUTURE_PERIOD: 'Pilih bulan ini atau bulan sebelumnya.',
   NO_SETTINGS: 'Isi iuran dan jatuh tempo di Pengaturan terlebih dahulu.',

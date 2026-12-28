@@ -1,34 +1,101 @@
 'use client';
 
-import type { AdminBill } from '@satu-rt/shared';
-import { ErrorState, ListSkeleton, Money, useResource } from '@satu-rt/ui';
+import { currentPeriod, formatPeriod, type AdminBill, type House } from '@satu-rt/shared';
+import { Button, EmptyState, ErrorState, List, ListItem, Money, Skeleton, useResource, useToast } from '@satu-rt/ui';
 import Link from 'next/link';
-import { groupByHouse } from '../../components/arrears';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { groupByHouse, houseLabel } from '../../components/arrears';
+import { CashForm } from '../../components/cash-form';
+import { HouseMap } from '../../components/house-map';
+import { Legend, PageHeader, Panel } from '../../components/layout-parts';
+import { MonthSummary } from '../../components/month-summary';
+import { PaymentQueue } from '../../components/payment-queue';
 
 export default function OverviewPage() {
-  const { data, failed, reload } = useResource<AdminBill[]>('/admin/bills/overdue');
-  const groups = data ? groupByHouse(data) : [];
+  const router = useRouter();
+  const toast = useToast();
+  const period = currentPeriod();
+  const houses = useResource<House[]>('/admin/houses');
+  const overdue = useResource<AdminBill[]>('/admin/bills/overdue');
+  const month = useResource<AdminBill[]>(`/admin/bills?period=${period}`);
+  const [cash, setCash] = useState(false);
+
+  const failed = houses.failed || overdue.failed || month.failed;
+  const ready = houses.data && overdue.data && month.data;
+  const groups = groupByHouse(overdue.data ?? []);
+  const reload = () => {
+    void houses.reload();
+    void overdue.reload();
+    void month.reload();
+  };
+
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-bold">Ringkasan</h1>
-      {failed && <ErrorState onRetry={reload} />}
-      {!data && !failed && <ListSkeleton rows={1} />}
-      {data && (
-        <section className="flex flex-wrap items-center justify-between gap-3 border-y border-line py-4">
-          <div>
-            <h2 className="font-semibold">Menunggak</h2>
-            {groups.length === 0 ? (
-              <p className="text-muted">Tidak ada tunggakan.</p>
-            ) : (
-              <p>
-                {groups.length} rumah, <Money amount={groups.reduce((sum, group) => sum + group.total, 0)} className="text-2xl font-bold" />
-              </p>
-            )}
-          </div>
-          <Link href="/bills" className="inline-flex min-h-11 items-center font-semibold text-primary underline">
-            Lihat tagihan
-          </Link>
-        </section>
+    <div className="flex flex-col gap-5">
+      <PageHeader
+        title="Ringkasan"
+        description={formatPeriod(period)}
+        actions={<Button onClick={() => setCash(true)}>Catat tunai</Button>}
+      />
+      <div className="grid items-start gap-5 xl:grid-cols-[1fr_22rem]">
+        <Panel title="Menunggu verifikasi">
+          <PaymentQueue />
+        </Panel>
+        <Panel title={`Iuran ${formatPeriod(period)}`}>
+          {month.failed && <ErrorState onRetry={reload} />}
+          {!month.data && !month.failed && <Skeleton className="h-40" />}
+          {month.data?.length === 0 && (
+            <EmptyState title="Belum ada tagihan" description="Tagihan terbit otomatis tiap awal bulan." />
+          )}
+          {month.data && month.data.length > 0 && <MonthSummary bills={month.data} />}
+        </Panel>
+      </div>
+
+      <Panel title="Denah rumah" aside={<Legend />}>
+        {failed && <ErrorState onRetry={reload} />}
+        {!ready && !failed && <Skeleton className="h-40" />}
+        {houses.data?.length === 0 && (
+          <EmptyState
+            title="Belum ada rumah"
+            description="Tambahkan rumah agar tagihan bisa terbit."
+            action={<Button onClick={() => router.push('/residents')}>Tambah rumah</Button>}
+          />
+        )}
+        {ready && <HouseMap houses={houses.data!} overdue={overdue.data!} month={month.data!} />}
+      </Panel>
+
+      {groups.length > 0 && (
+        <Panel
+          title="Tunggakan terbesar"
+          aside={
+            <Link href="/bills" className="inline-flex min-h-11 items-center font-semibold text-primary underline">
+              Lihat semua ({groups.length} rumah)
+            </Link>
+          }
+        >
+          <List label="Tunggakan terbesar">
+            {groups.slice(0, 5).map(({ house, bills, total }) => (
+              <ListItem
+                key={house.id}
+                title={houseLabel(house)}
+                description={`${bills.length} bulan belum dibayar`}
+                trailing={<Money amount={total} className="font-bold" />}
+                onClick={() => router.push(`/residents/${house.id}`)}
+              />
+            ))}
+          </List>
+        </Panel>
+      )}
+
+      {cash && (
+        <CashForm
+          onClose={() => setCash(false)}
+          onSaved={() => {
+            setCash(false);
+            reload();
+            toast.success('Pembayaran tunai dicatat');
+          }}
+        />
       )}
     </div>
   );

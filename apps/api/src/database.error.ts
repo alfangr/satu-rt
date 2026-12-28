@@ -26,6 +26,12 @@ export function unwrap<T>(result: { data: T; error: DbError | null }): T {
     throw new AppError('DUPLICATE_BILL', HttpStatus.CONFLICT);
   }
   if (error.message.includes('NO_SETTINGS')) throw new AppError('NO_SETTINGS', HttpStatus.CONFLICT);
+  for (const code of ['ALREADY_PROCESSED', 'AMOUNT_CHANGED', 'NOTHING_TO_PAY'] as const) {
+    if (error.message.includes(code)) throw new AppError(code, HttpStatus.CONFLICT);
+  }
+  if (error.code === '23505' && error.message.includes('payments_proof_path')) {
+    throw new AppError('INVALID_PROOF', HttpStatus.BAD_REQUEST);
+  }
   if (error.message.includes('NOT_FOUND')) throw new AppError('NOT_FOUND', HttpStatus.NOT_FOUND);
   throw new Error(error.message);
 }

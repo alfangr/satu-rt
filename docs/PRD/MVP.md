@@ -71,8 +71,8 @@ Residents always get a mobile layout; admins get a responsive dashboard. Both ca
 
 | Aspect | Resident app | Admin dashboard |
 | --- | --- | --- |
-| Desktop screen | Stays mobile, max 430 px wide, centered | Dashboard with a fixed sidebar on the right |
-| Phone screen | Full width | Sidebar hidden, opened from the right by a menu button |
+| Desktop screen | Stays mobile, max 430 px wide, centered | Dashboard with a fixed sidebar on the left |
+| Phone screen | Full width | Sidebar hidden, opened from the left by a menu button |
 | Navigation | Bottom menu: Beranda, Tagihan, Kas, Akun | Sidebar menu: Ringkasan, Warga, Tagihan, Verifikasi, Kas, Pengaturan |
 | Data tables | Shown as lists | Become lists on phones, no horizontal scrolling |
 
@@ -92,7 +92,7 @@ One Turborepo monorepo with two Next.js apps, one NestJS API and a PostgreSQL da
 | Part | Contents |
 | --- | --- |
 | apps/resident | Mobile-only PWA, max 430 px wide, also in desktop browsers |
-| apps/admin | Responsive admin PWA, sidebar on the right |
+| apps/admin | Responsive admin PWA, sidebar on the left |
 | apps/api | NestJS, supabase-js, PostgreSQL (Supabase) |
 | packages/shared | Types and validation schemas |
 | File storage | S3-compatible object storage, accessed by temporary URL |

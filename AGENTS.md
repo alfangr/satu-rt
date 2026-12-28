@@ -14,7 +14,7 @@ Read `docs/PRD/MVP.md` (source of truth) and `docs/PLAN.md` before changing anyt
 ## Layout
 
 - `apps/resident`: Next.js PWA for residents, mobile-only (max 430px)
-- `apps/admin`: Next.js PWA dashboard, sidebar on the right
+- `apps/admin`: Next.js PWA dashboard, sidebar on the left
 - `apps/api`: NestJS, the only holder of the Supabase secret key
 - `packages/shared`: types and Zod schemas
 - `packages/ui`: design tokens and shared components
@@ -22,7 +22,7 @@ Read `docs/PRD/MVP.md` (source of truth) and `docs/PLAN.md` before changing anyt
 
 ## Commands
 
-Use npm only (npm workspaces). `npm run build`, `npm run lint`, `npm run typecheck`, `npm test`
+Use npm only (npm workspaces). `npm run build`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:db` (SQL rules, needs Docker)
 
 ## Rules
 

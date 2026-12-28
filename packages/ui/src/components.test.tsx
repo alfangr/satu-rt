@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { Button, ConfirmDialog, ErrorState, Input, Money, PinInput, StatusBadge } from './index';
+import { MonthPicker } from './month-picker';
 
 describe('Button', () => {
   it('cannot be clicked while loading, preventing double submits', async () => {
@@ -73,5 +74,26 @@ describe('states and dialogs', () => {
     expect(onClose).toHaveBeenCalledOnce();
     await userEvent.click(screen.getByRole('button', { name: 'Setujui' }));
     expect(onConfirm).toHaveBeenCalledOnce();
+  });
+});
+
+describe('MonthPicker', () => {
+  const months = Array.from({ length: 8 }, (_, index) => ({
+    period: `2027-0${index + 1}`,
+    amount: 100,
+    dueDate: `2027-0${index + 1}-10`,
+    billed: index < 2,
+  }));
+
+  it('shows a few months first and selects everything up to the tapped one', () => {
+    const onChange = vi.fn();
+    render(<MonthPicker months={months} count={2} onChange={onChange} />);
+    expect(screen.getAllByRole('checkbox')).toHaveLength(4);
+    fireEvent.click(screen.getAllByRole('checkbox')[3]!);
+    expect(onChange).toHaveBeenLastCalledWith(4);
+    fireEvent.click(screen.getAllByRole('checkbox')[0]!);
+    expect(onChange).toHaveBeenLastCalledWith(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Tampilkan bulan lainnya' }));
+    expect(screen.getAllByRole('checkbox')).toHaveLength(8);
   });
 });

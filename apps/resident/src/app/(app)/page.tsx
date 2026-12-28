@@ -1,7 +1,11 @@
 'use client';
 
 import { displayStatus, formatPeriod, type Bill } from '@satu-rt/shared';
-import { ErrorState, List, ListItem, ListSkeleton, Money, Skeleton, StatusBadge, SuccessState, useResource } from '@satu-rt/ui';
+import {
+  buttonClass, ErrorState, List, ListItem, ListSkeleton, Money, Skeleton, StatusBadge, SuccessState, useResource,
+} from '@satu-rt/ui';
+import Link from 'next/link';
+import { RejectionNotice } from '../../components/rejection-notice';
 import { useSessionUser } from '../../components/session';
 
 export default function HomePage() {
@@ -9,8 +13,9 @@ export default function HomePage() {
   const { data, failed, reload } = useResource<{ bills: Bill[] }>('/bills');
   // Oldest first: that is the order they are paid in.
   const due = data?.bills.filter((bill) => bill.status === 'UNPAID').reverse() ?? [];
+  const waiting = data?.bills.filter((bill) => bill.status === 'PENDING').reverse() ?? [];
   const overdue = due.filter((bill) => displayStatus(bill) === 'OVERDUE').length;
-  const pending = data?.bills.filter((bill) => bill.status === 'PENDING').length ?? 0;
+  const open = [...due, ...waiting];
 
   return (
     <div className="flex flex-col gap-4">
@@ -27,31 +32,42 @@ export default function HomePage() {
           <ListSkeleton rows={2} />
         </>
       )}
-      {data && due.length === 0 && (
-        <SuccessState title={pending ? 'Menunggu verifikasi' : 'Tidak ada tagihan'}>
-          <p className="text-muted">
-            {pending ? 'Pembayaran Anda sedang diperiksa pengurus.' : 'Tagihan baru terbit tiap tanggal 1.'}
-          </p>
-        </SuccessState>
-      )}
+      {data && user.house && <RejectionNotice />}
       {data && due.length > 0 && (
+        <section className="flex flex-col gap-1">
+          <p className="text-muted">Harus dibayar</p>
+          <Money amount={due.reduce((sum, bill) => sum + bill.amount, 0)} className="text-3xl font-bold" />
+          <p>{`${due.length} bulan${overdue ? ` · ${overdue} menunggak` : ''}`}</p>
+          <Link href="/pay" className={buttonClass({ size: 'lg', block: true })}>
+            Bayar iuran
+          </Link>
+        </section>
+      )}
+      {data && due.length === 0 && (
         <>
-          <section>
-            <p className="text-muted">Harus dibayar</p>
-            <Money amount={due.reduce((sum, bill) => sum + bill.amount, 0)} className="text-3xl font-bold" />
-            <p>{`${due.length} bulan${overdue ? ` · ${overdue} menunggak` : ''}`}</p>
-          </section>
-          <List label="Tagihan belum dibayar">
-            {due.map((bill) => (
-              <ListItem
-                key={bill.id}
-                title={formatPeriod(bill.period)}
-                description={<Money amount={bill.amount} />}
-                trailing={<StatusBadge status={displayStatus(bill)} />}
-              />
-            ))}
-          </List>
+          <SuccessState title={waiting.length ? 'Menunggu verifikasi' : 'Tidak ada tagihan'}>
+            <p className="text-muted">
+              {waiting.length ? 'Pembayaran Anda sedang diperiksa pengurus.' : 'Tagihan baru terbit tiap tanggal 1.'}
+            </p>
+          </SuccessState>
+          {user.house && (
+            <Link href="/pay" className={buttonClass({ variant: 'secondary', block: true })}>
+              Bayar di muka
+            </Link>
+          )}
         </>
+      )}
+      {open.length > 0 && (
+        <List label="Tagihan berjalan">
+          {open.map((bill) => (
+            <ListItem
+              key={bill.id}
+              title={formatPeriod(bill.period)}
+              description={<Money amount={bill.amount} />}
+              trailing={<StatusBadge status={displayStatus(bill)} />}
+            />
+          ))}
+        </List>
       )}
     </div>
   );

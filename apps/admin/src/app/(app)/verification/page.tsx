@@ -1,10 +1,11 @@
-import { EmptyState } from '@satu-rt/ui';
+import { PageHeader } from '../../../components/layout-parts';
+import { PaymentQueue } from '../../../components/payment-queue';
 
-export default function Page() {
+export default function VerificationPage() {
   return (
-    <>
-      <h1 className="text-2xl font-bold">Verifikasi</h1>
-      <EmptyState title="Segera tersedia" description="Bukti bayar yang menunggu akan tampil di sini." />
-    </>
+    <div className="flex flex-col gap-5">
+      <PageHeader title="Verifikasi" description="Cocokkan foto bukti dengan uang yang masuk, lalu setujui atau tolak." />
+      <PaymentQueue split />
+    </div>
   );
 }

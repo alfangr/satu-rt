@@ -7,7 +7,7 @@ import type { ReactNode } from 'react';
 /** Wrap rows in ListItem. A removed row slides out to the right. */
 export function List({ children, label }: { children: ReactNode; label?: string }) {
   return (
-    <ul aria-label={label} className="divide-y divide-line border-y border-line">
+    <ul aria-label={label} className="divide-y divide-line border-y border-line empty:hidden">
       <AnimatePresence initial={false}>{children}</AnimatePresence>
     </ul>
   );

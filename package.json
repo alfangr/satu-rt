@@ -10,7 +10,8 @@
     "build": "turbo build",
     "lint": "turbo lint",
     "typecheck": "turbo typecheck",
-    "test": "turbo test"
+    "test": "turbo test",
+    "test:db": "sh scripts/test-db.sh"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
