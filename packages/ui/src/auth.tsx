@@ -26,6 +26,9 @@ export async function api<T>(path: string, body?: unknown, method = body ? 'POST
 
 export const errorMessages: Record<ErrorCode | 'NETWORK', string> = {
   NOT_FOUND: 'Data tidak ditemukan.',
+  DUPLICATE_BILL: 'Tagihan bulan itu sudah ada untuk rumah ini.',
+  FUTURE_PERIOD: 'Pilih bulan ini atau bulan sebelumnya.',
+  NO_SETTINGS: 'Isi iuran dan jatuh tempo di Pengaturan terlebih dahulu.',
   DUPLICATE_HOUSE: 'Rumah dengan blok dan nomor ini sudah ada.',
   DUPLICATE_PHONE: 'Nomor HP ini sudah dipakai warga lain.',
   SELF_CHANGE: 'Akun Anda sendiri tidak bisa diubah seperti ini. Minta pengurus lain.',

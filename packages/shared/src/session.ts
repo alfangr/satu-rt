@@ -30,4 +30,4 @@ export type AuthErrorCode =
   | 'PIN_CHANGE_REQUIRED'
   | 'FORBIDDEN';
 
-export type ErrorCode = AuthErrorCode | 'NOT_FOUND' | 'DUPLICATE_HOUSE' | 'DUPLICATE_PHONE' | 'SELF_CHANGE';
+export type ErrorCode = AuthErrorCode | 'NOT_FOUND' | 'DUPLICATE_HOUSE' | 'DUPLICATE_PHONE' | 'SELF_CHANGE' | 'DUPLICATE_BILL' | 'FUTURE_PERIOD' | 'NO_SETTINGS';

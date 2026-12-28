@@ -243,7 +243,10 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "admin_reset_pin":
+            "admin_add_bill":
+{ Args: { "p_actor": string,"p_amount": number,"p_house_id": string,"p_period": string }; Returns: string
+                           },
+"admin_reset_pin":
 { Args: { "p_actor": string,"p_id": string,"p_pin_hash": string }; Returns: undefined
                            },
 "admin_save_house":
@@ -257,6 +260,9 @@ isOneToOne: false
                            },
 "claim_login_attempt":
 { Args: { "p_user_id": string }; Returns: number
+                           },
+"generate_bills":
+{ Args: { "p_period": string }; Returns: number
                            },
 "hit_rate_limit":
 { Args: { "p_key": string,"p_max": number,"p_window_seconds": number }; Returns: boolean

@@ -22,6 +22,10 @@ export function unwrap<T>(result: { data: T; error: DbError | null }): T {
   if (error.code === '23505' && error.message.includes('users_phone')) {
     throw new AppError('DUPLICATE_PHONE', HttpStatus.CONFLICT);
   }
+  if (error.code === '23505' && error.message.includes('bills_house_id_period')) {
+    throw new AppError('DUPLICATE_BILL', HttpStatus.CONFLICT);
+  }
+  if (error.message.includes('NO_SETTINGS')) throw new AppError('NO_SETTINGS', HttpStatus.CONFLICT);
   if (error.message.includes('NOT_FOUND')) throw new AppError('NOT_FOUND', HttpStatus.NOT_FOUND);
   throw new Error(error.message);
 }

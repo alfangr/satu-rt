@@ -4,8 +4,9 @@ export function Select({
   label,
   options,
   hint,
+  error,
   ...props
-}: SelectHTMLAttributes<HTMLSelectElement> & { label: string; hint?: string; options: { value: string; label: string }[] }) {
+}: SelectHTMLAttributes<HTMLSelectElement> & { label: string; hint?: string; error?: string; options: { value: string; label: string }[] }) {
   const id = useId();
   return (
     <div className="flex flex-col gap-1">
@@ -14,7 +15,9 @@ export function Select({
       </label>
       <select
         id={id}
-        className="min-h-12 w-full rounded-control border border-control bg-surface px-3 text-base focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-50"
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error || hint ? `${id}-message` : undefined}
+        className={`${error ? 'border-overdue' : 'border-control'} min-h-12 w-full rounded-control border bg-surface px-3 text-base focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-50`}
         {...props}
       >
         {options.map((option) => (
@@ -23,7 +26,11 @@ export function Select({
           </option>
         ))}
       </select>
-      {hint && <p className="text-muted">{hint}</p>}
+      {(error || hint) && (
+        <p id={`${id}-message`} className={error ? 'text-overdue' : 'text-muted'}>
+          {error ?? hint}
+        </p>
+      )}
     </div>
   );
 }
