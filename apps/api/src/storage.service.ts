@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { SupabaseService } from './supabase.service.js';
 
-export type Bucket = 'proofs' | 'assets';
+export type Bucket = 'proofs' | 'assets' | 'attachments';
 
 /** Buckets are private: files are only reachable through short-lived signed URLs. */
 @Injectable()

@@ -2,6 +2,7 @@
 
 import { displayStatus, formatPeriod, type Bill } from '@satu-rt/shared';
 import { EmptyState, ErrorState, List, ListItem, ListSkeleton, Money, StatusBadge, useResource } from '@satu-rt/ui';
+import { PaymentHistory } from '../../../components/payment-history';
 import { RejectionNotice } from '../../../components/rejection-notice';
 
 export default function BillsPage() {
@@ -34,6 +35,7 @@ export default function BillsPage() {
           </List>
         </section>
       ))}
+      <PaymentHistory />
     </div>
   );
 }

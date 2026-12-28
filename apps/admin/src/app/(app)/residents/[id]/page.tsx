@@ -12,6 +12,7 @@ import { useState } from 'react';
 import { CashForm } from '../../../../components/cash-form';
 import { DuesStrip } from '../../../../components/dues-strip';
 import { HouseForm, ResidentForm } from '../../../../components/forms';
+import { HousePayments, UnpaidBills } from '../../../../components/house-records';
 import { PageHeader, Panel } from '../../../../components/layout-parts';
 
 type Open =
@@ -67,6 +68,8 @@ export default function HousePage() {
             {!bills.data && !bills.failed && <Skeleton className="h-24" />}
             {bills.data && <DuesStrip year={year} bills={bills.data.filter((bill) => bill.house.id === house.id)} />}
           </Panel>
+          <UnpaidBills key={bills.data?.length} houseId={house.id} onChanged={() => void bills.reload()} />
+          <HousePayments key={`payments-${bills.data?.filter((bill) => bill.status === 'PAID').length}`} houseId={house.id} />
           <Panel
             title="Penghuni"
             aside={

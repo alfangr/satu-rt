@@ -74,6 +74,11 @@ export class AdminPaymentsController {
     await this.payments.reject(user.id, id, parse(rejectSchema, body).reason);
   }
 
+  @Get('houses/:id/payments')
+  async ofHouse(@Param('id', ParseUUIDPipe) id: string) {
+    return { payments: await this.repository.listByHouse(id) };
+  }
+
   @Get('houses/:id/payable')
   payable(@Param('id', ParseUUIDPipe) id: string) {
     return this.payments.payableFor(id);

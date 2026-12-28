@@ -61,14 +61,14 @@ isOneToOne: false
                   ]
                 },"ledger_entries": {
                   Row: {
-                    "amount": number,"attachment_path": string | null,"category": string,"created_at": string,"created_by": string,"date": string,"description": string,"house_id": string | null,"id": string,"payment_id": string | null,"reason": string | null,"reversal_of": string | null,"type": Database["public"]['Enums']["LedgerType"]
+                    "amount": number,"attachment_path": string | null,"category": string,"created_at": string,"created_by": string,"date": string,"description": string,"house_id": string | null,"id": string,"idempotency_key": string | null,"payment_id": string | null,"reason": string | null,"reversal_of": string | null,"type": Database["public"]['Enums']["LedgerType"]
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount": number,"attachment_path"?: string | null,"category": string,"created_at"?: string,"created_by": string,"date": string,"description": string,"house_id"?: string | null,"id"?: string,"payment_id"?: string | null,"reason"?: string | null,"reversal_of"?: string | null,"type": Database["public"]['Enums']["LedgerType"]
+                    "amount": number,"attachment_path"?: string | null,"category": string,"created_at"?: string,"created_by": string,"date": string,"description": string,"house_id"?: string | null,"id"?: string,"idempotency_key"?: string | null,"payment_id"?: string | null,"reason"?: string | null,"reversal_of"?: string | null,"type": Database["public"]['Enums']["LedgerType"]
                   }
                   Update: {
-                    "amount"?: number,"attachment_path"?: string | null,"category"?: string,"created_at"?: string,"created_by"?: string,"date"?: string,"description"?: string,"house_id"?: string | null,"id"?: string,"payment_id"?: string | null,"reason"?: string | null,"reversal_of"?: string | null,"type"?: Database["public"]['Enums']["LedgerType"]
+                    "amount"?: number,"attachment_path"?: string | null,"category"?: string,"created_at"?: string,"created_by"?: string,"date"?: string,"description"?: string,"house_id"?: string | null,"id"?: string,"idempotency_key"?: string | null,"payment_id"?: string | null,"reason"?: string | null,"reversal_of"?: string | null,"type"?: Database["public"]['Enums']["LedgerType"]
                   }
                   Relationships: [
                     {
@@ -243,8 +243,14 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "admin_add_bill":
+            "add_cash_entry":
+{ Args: { "p_actor": string,"p_amount": number,"p_attachment_path": string,"p_category": string,"p_date": string,"p_description": string,"p_key": string,"p_today": string,"p_type": Database["public"]['Enums']["LedgerType"] }; Returns: string
+                           },
+"admin_add_bill":
 { Args: { "p_actor": string,"p_amount": number,"p_house_id": string,"p_period": string }; Returns: string
+                           },
+"admin_delete_bill":
+{ Args: { "p_actor": string,"p_bill_id": string,"p_current": string }; Returns: undefined
                            },
 "admin_reset_pin":
 { Args: { "p_actor": string,"p_id": string,"p_pin_hash": string }; Returns: undefined
@@ -263,6 +269,9 @@ isOneToOne: false
                            },
 "approve_payment":
 { Args: { "p_actor": string,"p_payment_id": string,"p_today": string }; Returns: undefined
+                           },
+"cash_month":
+{ Args: { "p_from": string }; Returns: Json
                            },
 "claim_login_attempt":
 { Args: { "p_user_id": string }; Returns: number
@@ -286,6 +295,9 @@ isOneToOne: false
                            },
 "reject_payment":
 { Args: { "p_actor": string,"p_current": string,"p_payment_id": string,"p_reason": string }; Returns: undefined
+                           },
+"reverse_cash_entry":
+{ Args: { "p_actor": string,"p_entry_id": string,"p_reason": string,"p_today": string }; Returns: undefined
                            }
           }
           Enums: {

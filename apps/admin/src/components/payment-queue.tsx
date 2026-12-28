@@ -11,7 +11,7 @@ import { methodLabel, monthList, PaymentDetail, PaymentReview } from './payment-
  * Payments waiting for an admin, oldest first. With `split`, desktop shows the
  * proof beside the queue; otherwise it opens in a dialog.
  */
-export function PaymentQueue({ split = false }: { split?: boolean }) {
+export function PaymentQueue({ split = false, onProcessed }: { split?: boolean; onProcessed?: () => void }) {
   const { data, failed, reload } = useResource<AdminPayment[]>('/admin/payments');
   const [selected, setSelected] = useState<string>();
   const wide = useIsWide();
@@ -25,6 +25,7 @@ export function PaymentQueue({ split = false }: { split?: boolean }) {
   const processed = () => {
     setSelected(undefined);
     void reload();
+    onProcessed?.();
   };
 
   return (

@@ -1,6 +1,6 @@
 'use client';
 
-import { displayStatus, formatPeriod, type Bill } from '@satu-rt/shared';
+import { displayStatus, formatPeriod, type Bill, type CashMonth } from '@satu-rt/shared';
 import {
   buttonClass, ErrorState, List, ListItem, ListSkeleton, Money, Skeleton, StatusBadge, SuccessState, useResource,
 } from '@satu-rt/ui';
@@ -11,6 +11,7 @@ import { useSessionUser } from '../../components/session';
 export default function HomePage() {
   const user = useSessionUser();
   const { data, failed, reload } = useResource<{ bills: Bill[] }>('/bills');
+  const cash = useResource<CashMonth>('/cash');
   // Oldest first: that is the order they are paid in.
   const due = data?.bills.filter((bill) => bill.status === 'UNPAID').reverse() ?? [];
   const waiting = data?.bills.filter((bill) => bill.status === 'PENDING').reverse() ?? [];
@@ -68,6 +69,12 @@ export default function HomePage() {
             />
           ))}
         </List>
+      )}
+      {cash.data && (
+        <Link href="/cash" className="flex min-h-14 items-center justify-between gap-3 border-y border-line">
+          <span className="font-semibold">Saldo kas RT</span>
+          <Money amount={cash.data.balance} className="font-bold" />
+        </Link>
       )}
     </div>
   );

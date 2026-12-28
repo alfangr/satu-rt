@@ -1,7 +1,7 @@
 'use client';
 
-import { currentPeriod, formatPeriod, type AdminBill, type House } from '@satu-rt/shared';
-import { Button, EmptyState, ErrorState, List, ListItem, Money, Skeleton, useResource, useToast } from '@satu-rt/ui';
+import { currentPeriod, formatPeriod, type AdminBill, type CashMonth, type House } from '@satu-rt/shared';
+import { Button, buttonClass, EmptyState, ErrorState, List, ListItem, Money, Skeleton, useResource, useToast } from '@satu-rt/ui';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -19,6 +19,7 @@ export default function OverviewPage() {
   const houses = useResource<House[]>('/admin/houses');
   const overdue = useResource<AdminBill[]>('/admin/bills/overdue');
   const month = useResource<AdminBill[]>(`/admin/bills?period=${period}`);
+  const book = useResource<CashMonth>('/cash');
   const [cash, setCash] = useState(false);
 
   const failed = houses.failed || overdue.failed || month.failed;
@@ -28,6 +29,7 @@ export default function OverviewPage() {
     void houses.reload();
     void overdue.reload();
     void month.reload();
+    void book.reload();
   };
 
   return (
@@ -39,7 +41,17 @@ export default function OverviewPage() {
       />
       <div className="grid items-start gap-5 xl:grid-cols-[1fr_22rem]">
         <Panel title="Menunggu verifikasi">
-          <PaymentQueue />
+          <PaymentQueue onProcessed={reload} />
+        </Panel>
+        <div className="flex flex-col gap-5">
+        <Panel title="Saldo kas">
+          {book.failed && <ErrorState onRetry={book.reload} />}
+          {!book.data && !book.failed && <Skeleton className="h-16" />}
+          {book.data && <Money amount={book.data.balance} className="text-3xl font-bold" />}
+          {book.data && !book.data.hasOpening && <p className="text-muted">Saldo awal belum diisi.</p>}
+          <Link href="/cash" className={buttonClass({ variant: 'secondary' })}>
+            Buka buku kas
+          </Link>
         </Panel>
         <Panel title={`Iuran ${formatPeriod(period)}`}>
           {month.failed && <ErrorState onRetry={reload} />}
@@ -49,6 +61,7 @@ export default function OverviewPage() {
           )}
           {month.data && month.data.length > 0 && <MonthSummary bills={month.data} />}
         </Panel>
+        </div>
       </div>
 
       <Panel title="Denah rumah" aside={<Legend />}>

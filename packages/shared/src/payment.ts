@@ -39,6 +39,7 @@ export type PaymentSummary = {
   rejectReason: string | null;
   createdAt: string;
   months: { period: string; amount: number }[];
+  receipt: { number: string; voided: boolean } | null;
 };
 export type AdminPayment = PaymentSummary & {
   house: { id: string; block: string; number: string };

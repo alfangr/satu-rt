@@ -68,6 +68,12 @@ export class BillingRepository {
     return unwrap(await this.supabase.db.rpc('generate_bills', { p_period: `${period}-01` })) as number;
   }
 
+  async deleteBill(actorId: string, billId: string, currentPeriod: string): Promise<void> {
+    unwrap(
+      await this.supabase.db.rpc('admin_delete_bill', { p_actor: actorId, p_bill_id: billId, p_current: `${currentPeriod}-01` }),
+    );
+  }
+
   async addBill(actorId: string, houseId: string, period: string, amount: number): Promise<string> {
     return unwrap(
       await this.supabase.db.rpc('admin_add_bill', {

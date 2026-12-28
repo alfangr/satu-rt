@@ -43,7 +43,7 @@ payment_bills     id, payment_id, bill_id?, period, amount, active bool
                   UNIQUE(bill_id) WHERE active
 ledger_entries    id, type(OPENING|INCOME|EXPENSE), category, description, amount int,
                   date, payment_id? UNIQUE, house_id?, attachment_path?,
-                  reversal_of? UNIQUE, reason?, created_by
+                  reversal_of? UNIQUE, reason?, idempotency_key? UNIQUE, created_by
 receipts          id, number UNIQUE, payment_id UNIQUE, issued_at, voided_at?
 receipt_counters  period, last_number
 audit_logs        id, actor_id, action, entity, entity_id, data jsonb, created_at
@@ -165,3 +165,6 @@ On phones the menu button at the top left opens a drawer from the left, and tabl
 - Changing the due day does not change bills already issued.
 - All residents can open expense attachments (JPG, PNG or PDF, max 5 MB).
 - There is a single opening balance entry, corrected with a reversal entry.
+- A reversal entry has the same type as the original and a negative amount, dated the day it is made.
+- Receipt numbers look like `RCP-202612-0001` and restart each month. A voided receipt stays readable, marked as cancelled.
+- Admins may delete an unpaid bill of a past month (approved 2026-12-29). The deletion is kept in the audit log.

@@ -1,6 +1,7 @@
 export * from './account';
 export * from './auth';
 export * from './button';
+export * from './cash';
 export * from './field';
 export * from './money';
 export * from './month-picker';

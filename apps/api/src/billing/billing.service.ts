@@ -21,6 +21,11 @@ export class BillingService {
     return { period, created: await this.repository.generate(period) };
   }
 
+  /** The database allows only unpaid bills of past months. */
+  deleteBill(actorId: string, billId: string, now = new Date()) {
+    return this.repository.deleteBill(actorId, billId, currentPeriod(now));
+  }
+
   /** Future months are only billed by the monthly job or by paying in advance. */
   async addArrear(actorId: string, houseId: string, period: string, amount: number, now = new Date()) {
     if (period > currentPeriod(now)) throw new AppError('FUTURE_PERIOD', HttpStatus.BAD_REQUEST);

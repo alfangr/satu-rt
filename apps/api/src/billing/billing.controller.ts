@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpStatus, Post, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
 import { arrearSchema, periodSchema } from '@satu-rt/shared';
 import { CurrentUser, Public, Roles } from '../auth/access.js';
 import type { UserRecord } from '../auth/auth.repository.js';
@@ -45,6 +45,12 @@ export class AdminBillsController {
     if (!input.success) throw new AppError('INVALID_INPUT', HttpStatus.BAD_REQUEST);
     const { houseId, period, amount } = input.data;
     return this.billing.addArrear(user.id, houseId, period, amount);
+  }
+
+  @Delete(':id')
+  @HttpCode(204)
+  async remove(@CurrentUser() user: UserRecord, @Param('id', ParseUUIDPipe) id: string) {
+    await this.billing.deleteBill(user.id, id);
   }
 }
 

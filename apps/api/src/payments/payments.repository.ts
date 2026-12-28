@@ -3,7 +3,7 @@ import type { AdminPayment, PaymentMethod, PaymentStatus, PaymentSummary } from 
 import { unwrap } from '../database.error.js';
 import { SupabaseService } from '../supabase.service.js';
 
-const columns = 'id, method, total, status, reject_reason, created_at, items:payment_bills(period, amount)';
+const columns = 'id, method, total, status, reject_reason, created_at, items:payment_bills(period, amount), receipt:receipts(number, voided_at)';
 const adminColumns = `${columns}, proof_path, house:houses!inner(id, block, number), payer:users!payments_created_by_fkey(name)`;
 
 type Row = {
@@ -14,6 +14,8 @@ type Row = {
   reject_reason: string | null;
   created_at: string;
   items: { period: string; amount: number }[];
+  /** A list because the unique rule is an index; it holds at most one. */
+  receipt: { number: string; voided_at: string | null }[];
 };
 type AdminRow = Row & {
   proof_path: string | null;
@@ -28,6 +30,7 @@ const toSummary = (row: Row): PaymentSummary => ({
   status: row.status,
   rejectReason: row.reject_reason,
   createdAt: row.created_at,
+  receipt: row.receipt[0] ? { number: row.receipt[0].number, voided: row.receipt[0].voided_at !== null } : null,
   months: row.items
     .map(({ period, amount }) => ({ period: period.slice(0, 7), amount }))
     .sort((a, b) => a.period.localeCompare(b.period)),

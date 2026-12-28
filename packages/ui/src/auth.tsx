@@ -26,6 +26,11 @@ export async function api<T>(path: string, body?: unknown, method = body ? 'POST
 
 export const errorMessages: Record<ErrorCode | 'NETWORK', string> = {
   NOT_FOUND: 'Data tidak ditemukan.',
+  ALREADY_REVERSED: 'Transaksi ini sudah dibatalkan.',
+  OPENING_EXISTS: 'Saldo awal sudah ada. Batalkan dulu jika ingin menggantinya.',
+  FUTURE_DATE: 'Tanggal tidak boleh setelah hari ini.',
+  BILL_NOT_DELETABLE: 'Hanya tagihan bulan lalu yang belum dibayar yang bisa dihapus.',
+  INVALID_ATTACHMENT: 'Lampiran tidak bisa dipakai. Pilih JPG, PNG, atau PDF maksimal 5 MB.',
   NO_HOUSE: 'Akun ini belum terhubung ke rumah.',
   ALREADY_PROCESSED: 'Pembayaran ini sudah diproses.',
   AMOUNT_CHANGED: 'Tagihan berubah. Periksa total, lalu kirim lagi.',
