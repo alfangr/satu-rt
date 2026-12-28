@@ -1,0 +1,142 @@
+import { expect, test, type Browser, type Page } from '@playwright/test';
+
+const resident = 'http://localhost:3100';
+const admin = `${resident}/admin`;
+const home = (base: string) => (base === resident ? `${base}/` : base);
+const png = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+  'base64',
+);
+const photo = { name: 'proof.png', mimeType: 'image/png', buffer: png };
+
+test.describe.configure({ mode: 'serial' });
+
+const pages: Record<string, Page> = {};
+const dialog = (page: Page) => page.locator('dialog[open]');
+
+/** Signs in with the sample PIN and sets a new one, as every first sign-in does. */
+async function firstSignIn(browser: Browser, base: string, phone: string, newPin: string) {
+  const page = await (await browser.newContext()).newPage();
+  await page.goto(`${base}/login`);
+  await page.getByLabel('Nomor HP').fill(phone);
+  await page.getByLabel('PIN', { exact: true }).fill('123456');
+  await page.getByRole('button', { name: 'Masuk' }).click();
+  await page.waitForURL(`${base}/change-pin`);
+  await page.getByLabel('PIN lama').fill('123456');
+  await page.getByLabel('PIN baru', { exact: true }).fill(newPin);
+  await page.getByLabel('Ulangi PIN baru').fill(newPin);
+  await page.getByRole('button', { name: 'Simpan PIN baru' }).click();
+  await page.waitForURL(home(base));
+  return page;
+}
+
+const status = (page: Page, url: string, method = 'GET') =>
+  page.evaluate(async ([u, m]) => (await fetch(u!, { method: m })).status, [url, method]);
+const cash = (page: Page) => page.evaluate(async () => (await fetch('/api/cash')).json());
+
+test('first sign-in forces a new PIN', async ({ browser }) => {
+  pages.admin = await firstSignIn(browser, admin, '081200000001', '246810');
+  pages.resident = await firstSignIn(browser, resident, '081200000002', '135790');
+  pages.neighbour = await firstSignIn(browser, resident, '081200000003', '975310');
+});
+
+test('admin records the opening balance', async () => {
+  const page = pages.admin!;
+  await page.goto(`${admin}/cash`);
+  await page.getByRole('button', { name: 'Isi saldo awal' }).click();
+  await dialog(page).getByLabel('Nominal (Rp)').fill('1000000');
+  await dialog(page).getByRole('button', { name: 'Simpan', exact: true }).click();
+  await dialog(page).getByRole('button', { name: 'Ya, simpan' }).click();
+  await expect(page.getByText('Saldo awal disimpan')).toBeVisible();
+});
+
+test('resident pays with a proof, admin approves once', async () => {
+  const page = pages.resident!;
+  await page.getByRole('link', { name: 'Bayar iuran' }).click();
+  await page.locator('input[type=file]').setInputFiles(photo);
+  await page.getByRole('button', { name: 'Kirim bukti' }).click();
+  await dialog(page).getByRole('button', { name: 'Kirim' }).click();
+  await expect(page.getByText('Bukti terkirim')).toBeVisible();
+
+  const queue = pages.admin!;
+  await queue.goto(`${admin}/verification`);
+  const id = await queue.evaluate(async () => (await (await fetch('/api/admin/payments')).json())[0].id);
+  const results = await queue.evaluate(
+    (payment) => Promise.all(Array.from({ length: 5 }, () => fetch(`/api/admin/payments/${payment}/approve`, { method: 'POST' }).then((r) => r.status))),
+    id,
+  );
+  expect(results.sort()).toEqual([204, 409, 409, 409, 409]);
+  expect((await cash(queue)).balance).toBe(1_150_000);
+});
+
+test('a receipt is for its own house only, and residents cannot write', async () => {
+  const page = pages.resident!;
+  const dues = (await cash(page)).entries.find((entry: { category: string }) => entry.category === 'DUES');
+  expect(dues.recordedBy).toBeUndefined();
+  const receipt = await page.request.get(`${resident}/api/receipts/${dues.paymentId}`);
+  expect(receipt.headers()['content-type']).toBe('application/pdf');
+  expect(await status(pages.neighbour!, `/api/receipts/${dues.paymentId}`)).toBe(404);
+  expect(await status(page, '/api/admin/houses')).toBe(403);
+  expect(await status(page, '/api/admin/cash', 'POST')).toBe(403);
+});
+
+test('a resident cannot use the admin app', async ({ browser }) => {
+  const page = await (await browser.newContext()).newPage();
+  await page.goto(`${admin}/login`);
+  await page.getByLabel('Nomor HP').fill('081200000002');
+  await page.getByLabel('PIN', { exact: true }).fill('135790');
+  await page.getByRole('button', { name: 'Masuk' }).click();
+  await expect(page.getByRole('heading', { name: 'Khusus pengurus' })).toBeVisible();
+  await page.context().close();
+});
+
+test('the monthly job needs its secret', async ({ request }) => {
+  expect((await request.get('http://localhost:3100/api/cron/bills')).status()).toBe(401);
+  const run = await request.get('http://localhost:3100/api/cron/bills', {
+    headers: { authorization: `Bearer ${process.env.CRON_SECRET}` },
+  });
+  expect((await run.json()).created).toBe(0);
+});
+
+test('an admin moves between the dashboard and the resident view', async () => {
+  const page = pages.admin!;
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto(admin);
+  for (const [link, path] of [['Verifikasi', 'verification'], ['Tagihan', 'bills'], ['Kas', 'cash'], ['Warga', 'residents'], ['Pengaturan', 'settings']]) {
+    await page.getByRole('navigation', { name: 'Menu utama' }).getByRole('link', { name: link, exact: link !== 'Verifikasi' }).click();
+    await page.waitForURL(`${admin}/${path}`);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  }
+  await page.getByRole('link', { name: 'Tampilan warga' }).click();
+  await page.getByRole('link', { name: 'Akun' }).click();
+  await page.getByRole('link', { name: 'Buka dashboard pengurus' }).click();
+  await page.waitForURL(admin);
+});
+
+test('the app is installable, works offline as a notice and stores nothing', async ({ browser }) => {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  for (const base of [admin, resident]) {
+    await page.goto(`${base}/login`);
+    await expect(page.getByText('Cara memasang di HP')).toBeVisible();
+    await expect(page.locator('link[rel=manifest]')).toHaveCount(1);
+    await expect(page.locator('link[rel=apple-touch-icon]')).toHaveCount(1);
+  }
+
+  const manifest = await (await page.request.get(`${resident}/manifest.webmanifest`)).json();
+  expect(manifest.display).toBe('standalone');
+  for (const icon of manifest.icons) expect((await page.request.get(resident + icon.src)).status()).toBe(200);
+
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+    if (!navigator.serviceWorker.controller) {
+      await new Promise((resolve) => navigator.serviceWorker.addEventListener('controllerchange', resolve));
+    }
+  });
+  expect(await page.evaluate(() => caches.keys())).toEqual([]);
+
+  await context.setOffline(true);
+  await page.goto(`${admin}/cash`);
+  await expect(page.getByRole('heading', { name: 'Tidak ada koneksi' })).toBeVisible();
+  await context.close();
+});

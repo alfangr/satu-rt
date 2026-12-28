@@ -76,7 +76,7 @@ Residents always get a mobile layout; admins get a responsive dashboard. Both ca
 | Navigation | Bottom menu: Beranda, Tagihan, Kas, Akun | Sidebar menu: Ringkasan, Warga, Tagihan, Verifikasi, Kas, Pengaturan |
 | Data tables | Shown as lists | Become lists on phones, no horizontal scrolling |
 
-### PWA criteria (both apps)
+### PWA criteria
 
 - Manifest, icons, app name and standalone mode.
 - Installable on Android (Chrome) and iPhone (Safari, Add to Home Screen).
@@ -87,13 +87,13 @@ Residents always get a mobile layout; admins get a responsive dashboard. Both ca
 
 ## Data and technology
 
-One Turborepo monorepo with two Next.js apps, one NestJS API and a PostgreSQL database.
+One Turborepo monorepo with one Next.js application and a PostgreSQL database. It is deployed as one Vercel project.
 
 | Part | Contents |
 | --- | --- |
-| apps/resident | Mobile-only PWA, max 430 px wide, also in desktop browsers |
-| apps/admin | Responsive admin PWA, sidebar on the left |
-| apps/api | NestJS, supabase-js, PostgreSQL (Supabase) |
+| apps/web `/` | Resident pages, mobile-only (max 430 px wide, also in desktop browsers) |
+| apps/web `/admin` | Responsive admin dashboard, sidebar on the left |
+| apps/web `/api` | API route handlers, supabase-js, PostgreSQL (Supabase) |
 | packages/shared | Types and validation schemas |
 | File storage | S3-compatible object storage, accessed by temporary URL |
 
@@ -124,7 +124,7 @@ One Turborepo monorepo with two Next.js apps, one NestJS API and a PostgreSQL da
 - [ ] The balance in the app matches the real cash balance after a one-month trial.
 - [ ] Residents can upload payment proof without help from an admin.
 - [ ] No resident can open another resident's personal data.
-- [ ] Both apps can be installed on Android and iPhone.
+- [ ] The app can be installed on Android and iPhone.
 - [ ] The resident app stays mobile-shaped in a desktop browser.
 - [ ] Every admin function works from a phone.
 

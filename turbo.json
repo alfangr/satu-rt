@@ -4,8 +4,7 @@
     "SUPABASE_URL",
     "SUPABASE_SECRET_KEY",
     "SESSION_SECRET",
-    "CRON_SECRET",
-    "API_URL"
+    "CRON_SECRET"
   ],
   "tasks": {
     "build": {
@@ -16,6 +15,9 @@
         "dist/**",
         ".next/**",
         "!.next/cache/**"
+      ],
+      "env": [
+        "VERCEL_GIT_COMMIT_SHA"
       ]
     },
     "lint": {

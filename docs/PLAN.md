@@ -17,7 +17,7 @@ Source of truth: `docs/PRD/MVP.md`. Quoted Indonesian strings are UI copy.
 
 ### Technical decisions
 
-- **Sessions across domains:** each Next.js app rewrites `/api/*` to `apps/api`, so the httpOnly cookie is first-party. Without this, three `vercel.app` domains make it a third-party cookie, which Safari on iPhone blocks.
+- **One application** (changed 2026-12-29, before the first deploy): the resident app, the admin app and the NestJS API were merged into `apps/web`. One RT does not need three deployments. Pages and API share one origin, so the httpOnly session cookie is first-party. API routes are Next.js route handlers, private unless built with `publicRoute`; a test calls every route without a session and as a resident.
 - **Rate limits** are stored in the database because Vercel functions do not share memory.
 - **RLS** is enabled with no policies for `anon` and `authenticated`. The API uses the secret key, which bypasses RLS, so per-house restrictions are enforced and tested in the API.
 - **Cron** `5 17 * * *` UTC (00:05 Jakarta) creates the current month's bill for active houses that do not have one.

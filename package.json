@@ -11,10 +11,12 @@
     "lint": "turbo lint",
     "typecheck": "turbo typecheck",
     "test": "turbo test",
-    "test:db": "sh scripts/test-db.sh"
+    "test:db": "sh scripts/test-db.sh",
+    "test:e2e": "sh e2e/run.sh"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
+    "@playwright/test": "^1.66.1",
     "eslint": "^9.39.5",
     "globals": "^17.15.1",
     "playwright": "^1.66.1",

@@ -13,21 +13,24 @@ Read `docs/PRD/MVP.md` (source of truth) and `docs/PLAN.md` before changing anyt
 
 ## Layout
 
-- `apps/resident`: Next.js PWA for residents, mobile-only (max 430px)
-- `apps/admin`: Next.js PWA dashboard, sidebar on the left
-- `apps/api`: NestJS, the only holder of the Supabase secret key
+- `apps/web`: the only application (Next.js, one Vercel project)
+  - `src/app/(resident)`: resident pages at `/`, mobile-only (max 430px)
+  - `src/app/admin`: admin dashboard at `/admin`, sidebar on the left
+  - `src/app/api`: API route handlers
+  - `src/server`: business logic, the only code that uses the Supabase secret key
 - `packages/shared`: types and Zod schemas
 - `packages/ui`: design tokens and shared components
 - `supabase/migrations`: SQL migrations, applied through the Supabase SQL Editor
 
 ## Commands
 
-Use npm only (npm workspaces). `npm run build`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:db` (SQL rules, needs Docker)
+Use npm only (npm workspaces). `npm run build`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:db` (SQL rules, needs Docker), `npm run test:e2e` (browser tests, needs Docker)
 
 ## Rules
 
 - Amounts are integer rupiah. Billing periods and due dates use Asia/Jakarta.
 - The cash ledger is append-only; correct with reversal entries.
+- Build API routes with `userRoute` or `adminRoute` from `src/server/route.ts`; `publicRoute` only with a reason.
 - Check access in the API. Residents read private data of their own house only.
 - Multi-step writes are SQL functions called through `rpc`.
 - Never commit secrets. Do not edit an already applied migration; add a new one.

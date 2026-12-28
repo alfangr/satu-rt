@@ -1,5 +1,6 @@
 'use client';
 
+import { InstallGuide } from './pwa';
 import { changePinSchema, loginSchema, type ErrorCode, type Role, type SessionUser } from '@satu-rt/shared';
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Button } from './button';
@@ -111,6 +112,7 @@ export function LoginForm({ title, onSignedIn }: { title: string; onSignedIn: (u
           Masuk
         </Button>
         <p className="text-muted">Lupa PIN? Minta pengurus untuk mengatur ulang.</p>
+        <InstallGuide />
       </form>
     </FormShell>
   );

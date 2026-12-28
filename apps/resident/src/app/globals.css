@@ -1,7 +1,0 @@
-@import 'tailwindcss';
-@import '@satu-rt/ui/tokens.css';
-@source '../../../../packages/ui/src';
-
-@theme inline {
-  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-}

@@ -1,0 +1,41 @@
+import { AdminRepository } from './admin/admin.repository';
+import { AdminService } from './admin/admin.service';
+import { AuthRepository } from './auth/auth.repository';
+import { AuthService } from './auth/auth.service';
+import { SessionService } from './auth/session';
+import { BillingRepository } from './billing/billing.repository';
+import { BillingService } from './billing/billing.service';
+import { CashRepository } from './cash/cash.repository';
+import { CashService } from './cash/cash.service';
+import { PaymentsRepository } from './payments/payments.repository';
+import { PaymentsService } from './payments/payments.service';
+import { ReceiptsRepository, ReceiptsService } from './receipts/receipts.service';
+import { StorageService } from './storage.service';
+import { Supabase } from './supabase';
+
+function create() {
+  const supabase = new Supabase();
+  const storage = new StorageService(supabase);
+  const users = new AuthRepository(supabase);
+  const adminRepository = new AdminRepository(supabase);
+  const billingRepository = new BillingRepository(supabase);
+  const paymentsRepository = new PaymentsRepository(supabase);
+  return {
+    sessions: new SessionService(),
+    users,
+    auth: new AuthService(users),
+    adminRepository,
+    admin: new AdminService(adminRepository),
+    billingRepository,
+    billing: new BillingService(billingRepository),
+    paymentsRepository,
+    payments: new PaymentsService(paymentsRepository, storage),
+    cash: new CashService(new CashRepository(supabase), storage),
+    receipts: new ReceiptsService(new ReceiptsRepository(supabase)),
+  };
+}
+
+let instance: ReturnType<typeof create> | undefined;
+
+/** Created on first use, so building the app needs no secrets. */
+export const services = () => (instance ??= create());

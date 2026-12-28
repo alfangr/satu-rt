@@ -1,0 +1,33 @@
+import { describe, expect, it, vi } from 'vitest';
+import { renderReceipt, type Receipt } from './receipt.pdf';
+import { ReceiptsService, type ReceiptsRepository } from './receipts.service';
+
+const receipt: Receipt = {
+  number: 'RCP-202612-0001',
+  issuedAt: '2026-12-29T03:00:00Z',
+  voided: false,
+  rtName: 'RT 05 \u{1F600} Ā',
+  house: 'Blok A No. 1',
+  method: 'CASH',
+  recordedBy: 'Admin\nContoh',
+  total: 150000,
+  months: [{ period: '2026-11', amount: 75000 }, { period: '2026-12', amount: 75000 }],
+};
+const service = () =>
+  new ReceiptsService({ find: vi.fn(async () => ({ houseId: 'house-1', receipt })) } as unknown as ReceiptsRepository);
+const header = (bytes: Uint8Array) => Buffer.from(bytes.slice(0, 5)).toString();
+
+describe('receipts', () => {
+  it('renders a PDF even with characters the font cannot draw, and when void', async () => {
+    expect(header(await renderReceipt(receipt))).toBe('%PDF-');
+    expect(header(await renderReceipt({ ...receipt, voided: true }))).toBe('%PDF-');
+  });
+
+  it('gives a receipt to its own house and to admins only', async () => {
+    await expect(service().pdf({ role: 'RESIDENT', houseId: 'house-1' }, 'p')).resolves.toMatchObject({ number: receipt.number });
+    await expect(service().pdf({ role: 'ADMIN', houseId: null }, 'p')).resolves.toMatchObject({ number: receipt.number });
+    for (const houseId of ['house-2', null]) {
+      await expect(service().pdf({ role: 'RESIDENT', houseId }, 'p')).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    }
+  });
+});
