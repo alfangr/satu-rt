@@ -25,6 +25,10 @@ export function unwrap<T>(result: { data: T; error: DbError | null }): T {
   if (error.code === '23505' && error.message.includes('bills_house_id_period')) {
     throw new AppError('DUPLICATE_BILL', HttpStatus.CONFLICT);
   }
+  if (error.message.includes('NOT_CHAIR')) throw new AppError('NOT_CHAIR', HttpStatus.FORBIDDEN);
+  if (error.message.includes('FORBIDDEN')) throw new AppError('FORBIDDEN', HttpStatus.FORBIDDEN);
+  if (error.message.includes('SELF_CHANGE')) throw new AppError('SELF_CHANGE', HttpStatus.CONFLICT);
+  if (error.message.includes('INVALID_INPUT')) throw new AppError('INVALID_INPUT', HttpStatus.BAD_REQUEST);
   if (error.message.includes('NO_SETTINGS')) throw new AppError('NO_SETTINGS', HttpStatus.CONFLICT);
   for (const code of ['ALREADY_PROCESSED', 'AMOUNT_CHANGED', 'NOTHING_TO_PAY', 'ALREADY_REVERSED', 'OPENING_EXISTS', 'FUTURE_DATE', 'BILL_NOT_DELETABLE'] as const) {
     if (error.message.includes(code)) throw new AppError(code, HttpStatus.CONFLICT);

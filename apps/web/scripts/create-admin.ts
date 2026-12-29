@@ -1,6 +1,6 @@
 /**
- * Creates the first admin of a real RT in an empty database. Run once:
- * RT_NAME="RT 05" FEE=75000 ADMIN_NAME="..." ADMIN_PHONE=08... BLOCK=A NUMBER=1 npm run admin:create -w @satu-rt/api
+ * Creates the first RT and its chair in an empty database. Run once:
+ * RT_NAME="RT 05" FEE=75000 ADMIN_NAME="..." ADMIN_PHONE=08... BLOCK=A NUMBER=1 npm run admin:create -w @satu-rt/web
  */
 import { houseSchema, phoneSchema, settingsSchema } from '@satu-rt/shared';
 import argon2 from 'argon2';
@@ -34,18 +34,16 @@ function check<T>(result: { data: T; error: { message: string } | null }): T {
 const existing = check(await db.from('users').select('id').eq('role', 'ADMIN').limit(1));
 if (existing?.length) throw new Error('This database already has an admin. Add more from the dashboard.');
 
-check(
-  await db.from('settings').upsert(
-    { id: 1, rt_name: settings.rtName, fee_amount: settings.feeAmount, due_day: settings.dueDay },
-    { onConflict: 'id', ignoreDuplicates: true },
-  ),
-);
+const rt = check(await db.from('rts').insert({ name: settings.rtName }).select('id').single());
+check(await db.from('settings').insert({ rt_id: rt!.id, fee_amount: settings.feeAmount, due_day: settings.dueDay }));
 const created = check(
-  await db.from('houses').upsert({ block: house.block, number: house.number }, { onConflict: 'block,number' }).select('id').single(),
+  await db.from('houses').insert({ rt_id: rt!.id, block: house.block, number: house.number }).select('id').single(),
 );
 const pin = String(randomInt(0, 1_000_000)).padStart(6, '0');
 check(
-  await db.from('users').insert({ house_id: created!.id, name, phone, role: 'ADMIN', pin_hash: await argon2.hash(pin) }),
+  await db.from('users').insert({
+    rt_id: rt!.id, house_id: created!.id, name, phone, role: 'ADMIN', position: 'CHAIR', pin_hash: await argon2.hash(pin),
+  }),
 );
 
 console.log(`Admin created. Sign in with ${phone} and initial PIN ${pin}. It must be changed at first sign-in.`);

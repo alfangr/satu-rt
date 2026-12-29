@@ -6,6 +6,8 @@ type BillRow = { id: string; period: string; amount: number; due_date: string; s
 type AdminBillRow = BillRow & { house: { id: string; block: string; number: string } };
 
 const columns = 'id, period, amount, due_date, status';
+// Bills carry no RT of their own: the inner join on the house filters them.
+const ownColumns = `${columns}, house:houses!inner(rt_id)`;
 const adminColumns = `${columns}, house:houses!inner(id, block, number)`;
 const PAGE = 1000;
 
@@ -31,32 +33,32 @@ async function readAll<T>(page: (from: number, to: number) => PromiseLike<{ data
 export class BillingRepository {
   constructor(private readonly supabase: Supabase) {}
 
-  async listByHouse(houseId: string): Promise<Bill[]> {
+  async listByHouse(rtId: string, houseId: string): Promise<Bill[]> {
     const rows = await readAll<BillRow>((from, to) =>
-      this.supabase.db.from('bills').select(columns).eq('house_id', houseId).order('period', { ascending: false }).range(from, to),
+      this.supabase.db.from('bills').select(ownColumns).eq('house.rt_id', rtId).eq('house_id', houseId).order('period', { ascending: false }).range(from, to),
     );
     return rows.map(toBill);
   }
 
-  async listByPeriod(period: string): Promise<AdminBill[]> {
+  async listByPeriod(rtId: string, period: string): Promise<AdminBill[]> {
     const rows = await readAll<AdminBillRow>((from, to) =>
-      this.supabase.db.from('bills').select(adminColumns).eq('period', `${period}-01`).order('id').range(from, to),
+      this.supabase.db.from('bills').select(adminColumns).eq('house.rt_id', rtId).eq('period', `${period}-01`).order('id').range(from, to),
     );
     return rows.map(toAdminBill);
   }
 
-  async listByYear(year: string): Promise<AdminBill[]> {
+  async listByYear(rtId: string, year: string): Promise<AdminBill[]> {
     const rows = await readAll<AdminBillRow>((from, to) =>
-      this.supabase.db.from('bills').select(adminColumns).gte('period', `${year}-01-01`).lte('period', `${year}-12-01`)
+      this.supabase.db.from('bills').select(adminColumns).eq('house.rt_id', rtId).gte('period', `${year}-01-01`).lte('period', `${year}-12-01`)
         .order('id').range(from, to),
     );
     return rows.map(toAdminBill);
   }
 
   /** Unpaid bills whose due date is before `today`, oldest first. */
-  async listOverdue(today: string): Promise<AdminBill[]> {
+  async listOverdue(rtId: string, today: string): Promise<AdminBill[]> {
     const rows = await readAll<AdminBillRow>((from, to) =>
-      this.supabase.db.from('bills').select(adminColumns).eq('status', 'UNPAID').lt('due_date', today)
+      this.supabase.db.from('bills').select(adminColumns).eq('house.rt_id', rtId).eq('status', 'UNPAID').lt('due_date', today)
         .order('period').order('id').range(from, to),
     );
     return rows.map(toAdminBill);

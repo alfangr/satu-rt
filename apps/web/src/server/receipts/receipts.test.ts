@@ -24,10 +24,10 @@ describe('receipts', () => {
   });
 
   it('gives a receipt to its own house and to admins only', async () => {
-    await expect(service().pdf({ role: 'RESIDENT', houseId: 'house-1' }, 'p')).resolves.toMatchObject({ number: receipt.number });
-    await expect(service().pdf({ role: 'ADMIN', houseId: null }, 'p')).resolves.toMatchObject({ number: receipt.number });
+    await expect(service().pdf({ rtId: 'rt-1', role: 'RESIDENT', houseId: 'house-1' }, 'p')).resolves.toMatchObject({ number: receipt.number });
+    await expect(service().pdf({ rtId: 'rt-1', role: 'ADMIN', houseId: null }, 'p')).resolves.toMatchObject({ number: receipt.number });
     for (const houseId of ['house-2', null]) {
-      await expect(service().pdf({ role: 'RESIDENT', houseId }, 'p')).rejects.toMatchObject({ code: 'NOT_FOUND' });
+      await expect(service().pdf({ rtId: 'rt-1', role: 'RESIDENT', houseId }, 'p')).rejects.toMatchObject({ code: 'NOT_FOUND' });
     }
   });
 });

@@ -3,7 +3,8 @@ import type { AuthRepository, UserRecord } from './auth.repository';
 import { AuthError } from './errors';
 import { readCookie, SESSION_COOKIE, type SessionService } from './session';
 
-export type Access = { allowPinChange?: boolean; roles?: Role[] };
+/** `allowNoRt` lets the superadmin through. Only for routes that touch no RT data. */
+export type Access = { allowPinChange?: boolean; allowNoRt?: boolean; roles?: Role[] };
 
 /** Returns the signed-in user, or throws. Every non-public API route goes through here. */
 export async function authorize(
@@ -21,6 +22,7 @@ export async function authorize(
   }
   if (user.mustChangePin && !access.allowPinChange) throw new AuthError('PIN_CHANGE_REQUIRED');
   if (access.roles && !access.roles.includes(user.role)) throw new AuthError('FORBIDDEN');
+  if (!user.rtId && !access.allowNoRt) throw new AuthError('FORBIDDEN');
   return user;
 }
 

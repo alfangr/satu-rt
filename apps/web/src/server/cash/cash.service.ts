@@ -1,5 +1,5 @@
 import { HttpStatus } from '../http-status';
-import { attachmentTypes, currentPeriod, jakartaToday, MAX_ATTACHMENT_BYTES, type CashMonth, type LedgerType } from '@satu-rt/shared';
+import { attachmentTypes, currentPeriod, jakartaToday, MAX_ATTACHMENT_BYTES, type CashMonth, type LedgerType, type Role } from '@satu-rt/shared';
 import { randomUUID } from 'node:crypto';
 import { AppError } from '../database.error';
 import { StorageService } from '../storage.service';
@@ -26,24 +26,24 @@ export class CashService {
   ) {}
 
   /** Everyone sees the cash book. Who recorded an entry is for admins. */
-  async month(role: 'ADMIN' | 'RESIDENT', month: string | undefined, now = new Date()): Promise<CashMonth> {
-    const result = await this.repository.month(month ?? currentPeriod(now));
-    if (role === 'ADMIN') return result;
+  async month(user: { rtId: string; role: Role }, month: string | undefined, now = new Date()): Promise<CashMonth> {
+    const result = await this.repository.month(user.rtId, month ?? currentPeriod(now));
+    if (user.role === 'ADMIN') return result;
     const entries = result.entries.map((entry) => ({ ...entry, recordedBy: undefined }));
     return { ...result, entries };
   }
 
-  async uploadUrl(contentType: (typeof attachmentTypes)[number]) {
-    const path = `${FOLDER}/${randomUUID()}.${extensions[contentType]}`;
+  async uploadUrl(rtId: string, contentType: (typeof attachmentTypes)[number]) {
+    const path = `${rtId}/${FOLDER}/${randomUUID()}.${extensions[contentType]}`;
     return { path, url: await this.storage.uploadUrl('attachments', path) };
   }
 
-  async add(actorId: string, input: EntryInput, now = new Date()) {
+  async add(actor: { id: string; rtId: string }, input: EntryInput, now = new Date()) {
     const { attachmentPath, ...entry } = input;
-    if (attachmentPath) await this.assertAttachment(attachmentPath);
+    if (attachmentPath) await this.assertAttachment(actor.rtId, attachmentPath);
     const id = await this.repository.add({
       ...entry,
-      actorId,
+      actorId: actor.id,
       today: jakartaToday(now),
       attachmentPath: attachmentPath ?? null,
     });
@@ -54,15 +54,16 @@ export class CashService {
     return this.repository.reverse(actorId, entryId, reason, jakartaToday(now));
   }
 
-  async attachmentUrl(entryId: string) {
-    const path = await this.repository.attachmentPath(entryId);
+  async attachmentUrl(rtId: string, entryId: string) {
+    const path = await this.repository.attachmentPath(rtId, entryId);
     const url = path ? await this.storage.readUrl('attachments', path, URL_SECONDS) : null;
     if (!url) throw new AppError('NOT_FOUND', HttpStatus.NOT_FOUND);
     return { url };
   }
 
-  private async assertAttachment(path: string) {
-    const valid = /^expenses\/[0-9a-f-]{36}\.(jpg|png|pdf)$/.test(path);
+  private async assertAttachment(rtId: string, path: string) {
+    const folder = `${rtId}/${FOLDER}/`;
+    const valid = path.startsWith(folder) && /^[0-9a-f-]{36}\.(jpg|png|pdf)$/.test(path.slice(folder.length));
     const info = valid ? await this.storage.info('attachments', path) : null;
     if (!info || info.size === 0 || info.size > MAX_ATTACHMENT_BYTES || !attachmentTypes.some((type) => type === info.contentType)) {
       throw new AppError('INVALID_ATTACHMENT', HttpStatus.BAD_REQUEST);

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { phoneSchema } from './auth.js';
 import { rupiahSchema } from './money.js';
-import type { Role } from './session.js';
+import { positions, type Position, type Role } from './session.js';
 
 const label = (message: string) => z.string().trim().min(1, message).max(10, 'Maksimal 10 karakter').toUpperCase();
 const optionalText = z
@@ -20,6 +20,8 @@ export const residentSchema = z.object({
   name: z.string().trim().min(2, 'Nama minimal 2 huruf').max(80, 'Nama terlalu panjang'),
   phone: phoneSchema,
   role: z.enum(['RESIDENT', 'ADMIN']),
+  /** Admins only. Left out, an admin keeps the position they have. */
+  position: z.enum(positions).optional(),
   isActive: z.boolean(),
 });
 
@@ -38,7 +40,7 @@ export type HouseInput = z.infer<typeof houseSchema>;
 export type ResidentInput = z.infer<typeof residentSchema>;
 export type SettingsInput = z.infer<typeof settingsSchema>;
 
-export type Resident = { id: string; name: string; phone: string; role: Role; isActive: boolean };
+export type Resident = { id: string; name: string; phone: string; role: Role; position: Position | null; isActive: boolean };
 export type House = { id: string; block: string; number: string; isActive: boolean; residents: Resident[] };
 export type AppSettings = {
   rtName: string;

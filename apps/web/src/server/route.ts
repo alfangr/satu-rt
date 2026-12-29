@@ -1,6 +1,6 @@
 import type { z } from 'zod';
 import { authorize, type Access } from './auth/access';
-import type { UserRecord } from './auth/auth.repository';
+import type { TenantUser, UserRecord } from './auth/auth.repository';
 import { AppError } from './database.error';
 import { HttpStatus } from './http-status';
 import { services } from './services';
@@ -33,15 +33,23 @@ function handle(run: (context: Context) => Promise<unknown>) {
 /** No session needed. Use for sign-in and for routes with their own secret. */
 export const publicRoute = (run: Run<Context>) => handle(async (context) => run(context));
 
-/** Needs a session. This is the default for a new route. */
-export const userRoute = (run: Run<Context & { user: UserRecord }>, access: Access = {}) =>
+const signedIn = (run: Run<Context & { user: UserRecord }>, access: Access) =>
   handle(async (context) => {
     const { sessions, users } = services();
     const user = await authorize(access, context.request.headers.get('cookie'), sessions, users);
     return run({ ...context, user });
   });
 
-export const adminRoute = (run: Run<Context & { user: UserRecord }>) => userRoute(run, { roles: ['ADMIN'] });
+/** The signed-in person's own account, superadmin included. Never for RT data. */
+export const accountRoute = (run: Run<Context & { user: UserRecord }>) =>
+  signedIn(run, { allowPinChange: true, allowNoRt: true });
+
+/** Needs a session in an RT. This is the default for a new route. Take the RT from `user.rtId` only. */
+export const userRoute = (run: Run<Context & { user: TenantUser }>, access: Omit<Access, 'allowNoRt'> = {}) =>
+  // authorize refuses users without an RT unless allowNoRt is set, so rtId is present here.
+  signedIn(run as Run<Context & { user: UserRecord }>, access);
+
+export const adminRoute = (run: Run<Context & { user: TenantUser }>) => userRoute(run, { roles: ['ADMIN'] });
 
 const invalid = () => new AppError('INVALID_INPUT', HttpStatus.BAD_REQUEST);
 

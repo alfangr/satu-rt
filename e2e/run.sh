@@ -42,6 +42,7 @@ until curl -sf -o /dev/null -H "Authorization: Bearer $SUPABASE_SECRET_KEY" http
 
 (cd apps/web && ../../node_modules/.bin/tsx scripts/seed.ts)
 sql -c "UPDATE settings SET bank_name = 'Bank Contoh', bank_account = '000111222'"
+sql < e2e/isolation.sql
 
 (cd apps/web && exec ../../node_modules/.bin/next start -p 3100) & pids="$pids $!"
 until curl -sf -o /dev/null http://localhost:3100/login; do sleep 1; done

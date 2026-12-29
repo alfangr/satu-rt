@@ -44,6 +44,7 @@ export const errorMessages: Record<ErrorCode | 'NETWORK', string> = {
   NO_SETTINGS: 'Isi iuran dan jatuh tempo di Pengaturan terlebih dahulu.',
   DUPLICATE_HOUSE: 'Rumah dengan blok dan nomor ini sudah ada.',
   DUPLICATE_PHONE: 'Nomor HP ini sudah dipakai warga lain.',
+  NOT_CHAIR: 'Hanya Ketua RT yang bisa mengatur pengurus.',
   SELF_CHANGE: 'Akun Anda sendiri tidak bisa diubah seperti ini. Minta pengurus lain.',
   INVALID_INPUT: 'Periksa kembali isian Anda.',
   INVALID_CREDENTIALS: 'Nomor HP atau PIN salah.',
@@ -56,20 +57,13 @@ export const errorMessages: Record<ErrorCode | 'NETWORK', string> = {
 
 /** Sign-in screens: the picture above the card on phones, behind it on wider screens. */
 function FormShell({ title, description, children }: { title: string; description: string; children: ReactNode }) {
-  const [rtName, setRtName] = useState<string>();
-  useEffect(() => {
-    void api<{ name: string | null }>('/rt').then((result) => setRtName(result.data?.name ?? undefined));
-  }, []);
   return (
     <>
       <OfflineNotice />
       <main className="relative isolate flex min-h-dvh flex-col items-center overflow-hidden bg-sky sm:justify-center sm:px-4 sm:py-10">
         <Scenery className="h-52 w-full shrink-0 sm:absolute sm:inset-x-0 sm:bottom-0 sm:-z-10 sm:h-[75dvh]" />
         <div className="relative -mt-6 flex w-full flex-1 flex-col gap-5 rounded-t-card bg-surface px-5 py-6 sm:mt-0 sm:max-w-[440px] sm:flex-none sm:rounded-card sm:p-8 sm:shadow-layer">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <Brand />
-            {rtName && <span className="rounded-full bg-primary px-3 py-1 font-semibold text-surface">{rtName}</span>}
-          </div>
+          <Brand />
           <div>
             <h1 className="text-2xl font-bold text-balance">{title}</h1>
             <p className="text-muted">{description}</p>

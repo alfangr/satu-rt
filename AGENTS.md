@@ -32,6 +32,7 @@ Use npm only (npm workspaces). `npm run build`, `npm run lint`, `npm run typeche
 - The cash ledger is append-only; correct with reversal entries.
 - Build API routes with `userRoute` or `adminRoute` from `src/server/route.ts`; `publicRoute` only with a reason.
 - Check access in the API. Residents read private data of their own house only.
+- The RT comes from the session (`user.rtId`), never from the request. Filter every query on RT data by it, and add a case to `e2e/isolation.spec.ts` for each new route.
 - Multi-step writes are SQL functions called through `rpc`.
 - Never commit secrets. Do not edit an already applied migration; add a new one.
 - Work one stage at a time: lint, typecheck, test, report, then wait for approval.

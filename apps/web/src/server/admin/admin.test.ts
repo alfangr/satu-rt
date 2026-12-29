@@ -18,7 +18,7 @@ function setup() {
 describe('residents', () => {
   it('creates a random initial PIN and stores only its hash', async () => {
     const { repository, service } = setup();
-    const { initialPin } = await service.createResident('admin-1', 'house-1', input);
+    const { initialPin } = await service.createResident({ id: 'admin-1', rtId: 'rt-1' }, 'house-1', input);
     expect(initialPin).toMatch(/^\d{6}$/);
     const target = (repository.saveResident.mock.calls[0] as unknown[])[1] as { pinHash: string };
     expect(await argon2.verify(target.pinHash, initialPin)).toBe(true);

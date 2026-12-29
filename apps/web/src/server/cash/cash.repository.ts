@@ -17,8 +17,8 @@ export type NewEntry = {
 export class CashRepository {
   constructor(private readonly supabase: Supabase) {}
 
-  async month(month: string): Promise<CashMonth> {
-    return unwrap(await this.supabase.db.rpc('cash_month', { p_from: `${month}-01` })) as unknown as CashMonth;
+  async month(rtId: string, month: string): Promise<CashMonth> {
+    return unwrap(await this.supabase.db.rpc('cash_month', { p_rt: rtId, p_from: `${month}-01` })) as unknown as CashMonth;
   }
 
   async add(entry: NewEntry): Promise<string> {
@@ -49,9 +49,9 @@ export class CashRepository {
     );
   }
 
-  async attachmentPath(entryId: string): Promise<string | null> {
+  async attachmentPath(rtId: string, entryId: string): Promise<string | null> {
     const row = unwrap(
-      await this.supabase.db.from('ledger_entries').select('attachment_path').eq('id', entryId).maybeSingle(),
+      await this.supabase.db.from('ledger_entries').select('attachment_path').eq('rt_id', rtId).eq('id', entryId).maybeSingle(),
     );
     return row?.attachment_path ?? null;
   }

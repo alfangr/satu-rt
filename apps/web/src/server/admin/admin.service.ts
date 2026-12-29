@@ -14,10 +14,10 @@ async function createPin() {
 export class AdminService {
   constructor(private readonly repository: AdminRepository) {}
 
-  async createResident(actorId: string, houseId: string, input: ResidentInput) {
-    if (!(await this.repository.findHouse(houseId))) throw new AppError('NOT_FOUND', HttpStatus.NOT_FOUND);
+  async createResident(actor: { id: string; rtId: string }, houseId: string, input: ResidentInput) {
+    if (!(await this.repository.findHouse(actor.rtId, houseId))) throw new AppError('NOT_FOUND', HttpStatus.NOT_FOUND);
     const { pin, pinHash } = await createPin();
-    const id = await this.repository.saveResident(actorId, { id: null, houseId, pinHash }, input);
+    const id = await this.repository.saveResident(actor.id, { id: null, houseId, pinHash }, input);
     return { id, initialPin: pin };
   }
 

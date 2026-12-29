@@ -32,7 +32,7 @@ beforeAll(async () => {
 beforeEach(() => {
   attempts = 0;
   user = {
-    id: 'user-1', name: 'Sample', role: 'RESIDENT', houseId: 'house-1', house: null,
+    id: 'user-1', name: 'Sample', role: 'RESIDENT', rtId: 'rt-1', position: null, houseId: 'house-1', house: null,
     pinHash, isActive: true, mustChangePin: false, sessionVersion: 0,
   };
 });

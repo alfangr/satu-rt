@@ -5,5 +5,5 @@ import { services } from '@/server/services';
 /** Read access for every signed-in user. */
 export const GET = userRoute(({ request, user }) => {
   const month = new URL(request.url).searchParams.get('month');
-  return services().cash.month(user.role, month === null ? undefined : parse(monthSchema, month));
+  return services().cash.month(user, month === null ? undefined : parse(monthSchema, month));
 });

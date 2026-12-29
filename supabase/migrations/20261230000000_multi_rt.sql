@@ -149,7 +149,7 @@ DECLARE
   v_rt uuid := admin_rt(p_actor);
   v_id uuid := p_id;
   v_old users%ROWTYPE;
-  v_position "Position" := CASE WHEN p_role = 'ADMIN' THEN COALESCE(p_position, 'OFFICER') END;
+  v_position "Position";
   v_chair boolean;
 BEGIN
   IF p_role::text = 'SUPERADMIN' THEN RAISE EXCEPTION 'FORBIDDEN'; END IF;
@@ -163,6 +163,8 @@ BEGIN
   ELSIF NOT EXISTS (SELECT 1 FROM houses WHERE id = p_house_id AND rt_id = v_rt) THEN
     RAISE EXCEPTION 'NOT_FOUND';
   END IF;
+  -- Left out, an admin keeps the position they have.
+  IF p_role = 'ADMIN' THEN v_position := COALESCE(p_position, v_old.position, 'OFFICER'); END IF;
 
   -- Nobody changes their own role, position or active flag.
   IF p_id = p_actor AND (p_role <> v_old.role OR v_position IS DISTINCT FROM v_old.position OR NOT p_is_active) THEN

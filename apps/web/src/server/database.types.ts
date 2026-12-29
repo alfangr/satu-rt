@@ -7,14 +7,14 @@ export type Database = {
           Tables: {
             "audit_logs": {
                   Row: {
-                    "action": string,"actor_id": string,"created_at": string,"data": Json | null,"entity": string,"entity_id": string,"id": string
+                    "action": string,"actor_id": string,"created_at": string,"data": Json | null,"entity": string,"entity_id": string,"id": string,"rt_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "action": string,"actor_id": string,"created_at"?: string,"data"?: Json | null,"entity": string,"entity_id": string,"id"?: string
+                    "action": string,"actor_id": string,"created_at"?: string,"data"?: Json | null,"entity": string,"entity_id": string,"id"?: string,"rt_id"?: string | null
                   }
                   Update: {
-                    "action"?: string,"actor_id"?: string,"created_at"?: string,"data"?: Json | null,"entity"?: string,"entity_id"?: string,"id"?: string
+                    "action"?: string,"actor_id"?: string,"created_at"?: string,"data"?: Json | null,"entity"?: string,"entity_id"?: string,"id"?: string,"rt_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -22,6 +22,12 @@ export type Database = {
       columns: ["actor_id"]
 isOneToOne: false
       referencedRelation: "users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "audit_logs_rt_id_fkey"
+      columns: ["rt_id"]
+isOneToOne: false
+      referencedRelation: "rts"
       referencedColumns: ["id"]
     }
                   ]
@@ -47,28 +53,34 @@ isOneToOne: false
                   ]
                 },"houses": {
                   Row: {
-                    "block": string,"id": string,"is_active": boolean,"number": string
+                    "block": string,"id": string,"is_active": boolean,"number": string,"rt_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "block": string,"id"?: string,"is_active"?: boolean,"number": string
+                    "block": string,"id"?: string,"is_active"?: boolean,"number": string,"rt_id": string
                   }
                   Update: {
-                    "block"?: string,"id"?: string,"is_active"?: boolean,"number"?: string
+                    "block"?: string,"id"?: string,"is_active"?: boolean,"number"?: string,"rt_id"?: string
                   }
                   Relationships: [
-                    
+                    {
+      foreignKeyName: "houses_rt_id_fkey"
+      columns: ["rt_id"]
+isOneToOne: false
+      referencedRelation: "rts"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"ledger_entries": {
                   Row: {
-                    "amount": number,"attachment_path": string | null,"category": string,"created_at": string,"created_by": string,"date": string,"description": string,"house_id": string | null,"id": string,"idempotency_key": string | null,"payment_id": string | null,"reason": string | null,"reversal_of": string | null,"type": Database["public"]['Enums']["LedgerType"]
+                    "amount": number,"attachment_path": string | null,"category": string,"created_at": string,"created_by": string,"date": string,"description": string,"house_id": string | null,"id": string,"idempotency_key": string | null,"payment_id": string | null,"reason": string | null,"reversal_of": string | null,"rt_id": string,"type": Database["public"]['Enums']["LedgerType"]
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount": number,"attachment_path"?: string | null,"category": string,"created_at"?: string,"created_by": string,"date": string,"description": string,"house_id"?: string | null,"id"?: string,"idempotency_key"?: string | null,"payment_id"?: string | null,"reason"?: string | null,"reversal_of"?: string | null,"type": Database["public"]['Enums']["LedgerType"]
+                    "amount": number,"attachment_path"?: string | null,"category": string,"created_at"?: string,"created_by": string,"date": string,"description": string,"house_id"?: string | null,"id"?: string,"idempotency_key"?: string | null,"payment_id"?: string | null,"reason"?: string | null,"reversal_of"?: string | null,"rt_id": string,"type": Database["public"]['Enums']["LedgerType"]
                   }
                   Update: {
-                    "amount"?: number,"attachment_path"?: string | null,"category"?: string,"created_at"?: string,"created_by"?: string,"date"?: string,"description"?: string,"house_id"?: string | null,"id"?: string,"idempotency_key"?: string | null,"payment_id"?: string | null,"reason"?: string | null,"reversal_of"?: string | null,"type"?: Database["public"]['Enums']["LedgerType"]
+                    "amount"?: number,"attachment_path"?: string | null,"category"?: string,"created_at"?: string,"created_by"?: string,"date"?: string,"description"?: string,"house_id"?: string | null,"id"?: string,"idempotency_key"?: string | null,"payment_id"?: string | null,"reason"?: string | null,"reversal_of"?: string | null,"rt_id"?: string,"type"?: Database["public"]['Enums']["LedgerType"]
                   }
                   Relationships: [
                     {
@@ -79,10 +91,10 @@ isOneToOne: false
       referencedColumns: ["id"]
     },{
       foreignKeyName: "ledger_entries_house_id_fkey"
-      columns: ["house_id"]
+      columns: ["house_id","rt_id"]
 isOneToOne: false
       referencedRelation: "houses"
-      referencedColumns: ["id"]
+      referencedColumns: ["id","rt_id"]
     },{
       foreignKeyName: "ledger_entries_payment_id_fkey"
       columns: ["payment_id"]
@@ -94,6 +106,12 @@ isOneToOne: false
       columns: ["reversal_of"]
 isOneToOne: false
       referencedRelation: "ledger_entries"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ledger_entries_rt_id_fkey"
+      columns: ["rt_id"]
+isOneToOne: false
+      referencedRelation: "rts"
       referencedColumns: ["id"]
     }
                   ]
@@ -125,14 +143,14 @@ isOneToOne: false
                   ]
                 },"payments": {
                   Row: {
-                    "created_at": string,"created_by": string,"house_id": string,"id": string,"idempotency_key": string,"method": Database["public"]['Enums']["PaymentMethod"],"proof_path": string | null,"reject_reason": string | null,"status": Database["public"]['Enums']["PaymentStatus"],"total": number,"verified_at": string | null,"verified_by": string | null
+                    "created_at": string,"created_by": string,"house_id": string,"id": string,"idempotency_key": string,"method": Database["public"]['Enums']["PaymentMethod"],"proof_path": string | null,"reject_reason": string | null,"rt_id": string,"status": Database["public"]['Enums']["PaymentStatus"],"total": number,"verified_at": string | null,"verified_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by": string,"house_id": string,"id"?: string,"idempotency_key": string,"method": Database["public"]['Enums']["PaymentMethod"],"proof_path"?: string | null,"reject_reason"?: string | null,"status"?: Database["public"]['Enums']["PaymentStatus"],"total": number,"verified_at"?: string | null,"verified_by"?: string | null
+                    "created_at"?: string,"created_by": string,"house_id": string,"id"?: string,"idempotency_key": string,"method": Database["public"]['Enums']["PaymentMethod"],"proof_path"?: string | null,"reject_reason"?: string | null,"rt_id": string,"status"?: Database["public"]['Enums']["PaymentStatus"],"total": number,"verified_at"?: string | null,"verified_by"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string,"house_id"?: string,"id"?: string,"idempotency_key"?: string,"method"?: Database["public"]['Enums']["PaymentMethod"],"proof_path"?: string | null,"reject_reason"?: string | null,"status"?: Database["public"]['Enums']["PaymentStatus"],"total"?: number,"verified_at"?: string | null,"verified_by"?: string | null
+                    "created_at"?: string,"created_by"?: string,"house_id"?: string,"id"?: string,"idempotency_key"?: string,"method"?: Database["public"]['Enums']["PaymentMethod"],"proof_path"?: string | null,"reject_reason"?: string | null,"rt_id"?: string,"status"?: Database["public"]['Enums']["PaymentStatus"],"total"?: number,"verified_at"?: string | null,"verified_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -143,9 +161,15 @@ isOneToOne: false
       referencedColumns: ["id"]
     },{
       foreignKeyName: "payments_house_id_fkey"
-      columns: ["house_id"]
+      columns: ["house_id","rt_id"]
 isOneToOne: false
       referencedRelation: "houses"
+      referencedColumns: ["id","rt_id"]
+    },{
+      foreignKeyName: "payments_rt_id_fkey"
+      columns: ["rt_id"]
+isOneToOne: false
+      referencedRelation: "rts"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "payments_verified_by_fkey"
@@ -171,28 +195,34 @@ isOneToOne: false
                   ]
                 },"receipt_counters": {
                   Row: {
-                    "last_number": number,"period": string
+                    "last_number": number,"period": string,"rt_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "last_number"?: number,"period": string
+                    "last_number"?: number,"period": string,"rt_id": string
                   }
                   Update: {
-                    "last_number"?: number,"period"?: string
+                    "last_number"?: number,"period"?: string,"rt_id"?: string
                   }
                   Relationships: [
-                    
+                    {
+      foreignKeyName: "receipt_counters_rt_id_fkey"
+      columns: ["rt_id"]
+isOneToOne: false
+      referencedRelation: "rts"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"receipts": {
                   Row: {
-                    "id": string,"issued_at": string,"number": string,"payment_id": string,"voided_at": string | null
+                    "id": string,"issued_at": string,"number": string,"payment_id": string,"rt_id": string,"voided_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "id"?: string,"issued_at"?: string,"number": string,"payment_id": string,"voided_at"?: string | null
+                    "id"?: string,"issued_at"?: string,"number": string,"payment_id": string,"rt_id": string,"voided_at"?: string | null
                   }
                   Update: {
-                    "id"?: string,"issued_at"?: string,"number"?: string,"payment_id"?: string,"voided_at"?: string | null
+                    "id"?: string,"issued_at"?: string,"number"?: string,"payment_id"?: string,"rt_id"?: string,"voided_at"?: string | null
                   }
                   Relationships: [
                     {
@@ -201,39 +231,71 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "payments"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "receipts_rt_id_fkey"
+      columns: ["rt_id"]
+isOneToOne: false
+      referencedRelation: "rts"
+      referencedColumns: ["id"]
     }
                   ]
-                },"settings": {
+                },"rts": {
                   Row: {
-                    "bank_account": string | null,"bank_holder": string | null,"bank_name": string | null,"due_day": number,"fee_amount": number,"id": number,"qris_path": string | null,"rt_name": string,"updated_at": string
+                    "created_at": string,"id": string,"is_active": boolean,"name": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "bank_account"?: string | null,"bank_holder"?: string | null,"bank_name"?: string | null,"due_day"?: number,"fee_amount": number,"id"?: number,"qris_path"?: string | null,"rt_name": string,"updated_at"?: string
+                    "created_at"?: string,"id"?: string,"is_active"?: boolean,"name": string
                   }
                   Update: {
-                    "bank_account"?: string | null,"bank_holder"?: string | null,"bank_name"?: string | null,"due_day"?: number,"fee_amount"?: number,"id"?: number,"qris_path"?: string | null,"rt_name"?: string,"updated_at"?: string
+                    "created_at"?: string,"id"?: string,"is_active"?: boolean,"name"?: string
                   }
                   Relationships: [
                     
                   ]
-                },"users": {
+                },"settings": {
                   Row: {
-                    "failed_attempts": number,"house_id": string | null,"id": string,"is_active": boolean,"locked_until": string | null,"must_change_pin": boolean,"name": string,"phone": string,"pin_hash": string,"role": Database["public"]['Enums']["Role"],"session_version": number
+                    "bank_account": string | null,"bank_holder": string | null,"bank_name": string | null,"due_day": number,"fee_amount": number,"qris_path": string | null,"rt_id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "failed_attempts"?: number,"house_id"?: string | null,"id"?: string,"is_active"?: boolean,"locked_until"?: string | null,"must_change_pin"?: boolean,"name": string,"phone": string,"pin_hash": string,"role"?: Database["public"]['Enums']["Role"],"session_version"?: number
+                    "bank_account"?: string | null,"bank_holder"?: string | null,"bank_name"?: string | null,"due_day"?: number,"fee_amount": number,"qris_path"?: string | null,"rt_id": string,"updated_at"?: string
                   }
                   Update: {
-                    "failed_attempts"?: number,"house_id"?: string | null,"id"?: string,"is_active"?: boolean,"locked_until"?: string | null,"must_change_pin"?: boolean,"name"?: string,"phone"?: string,"pin_hash"?: string,"role"?: Database["public"]['Enums']["Role"],"session_version"?: number
+                    "bank_account"?: string | null,"bank_holder"?: string | null,"bank_name"?: string | null,"due_day"?: number,"fee_amount"?: number,"qris_path"?: string | null,"rt_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "settings_rt_id_fkey"
+      columns: ["rt_id"]
+isOneToOne: true
+      referencedRelation: "rts"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"users": {
+                  Row: {
+                    "failed_attempts": number,"house_id": string | null,"id": string,"is_active": boolean,"locked_until": string | null,"must_change_pin": boolean,"name": string,"phone": string,"pin_hash": string,"position": Database["public"]['Enums']["Position"] | null,"role": Database["public"]['Enums']["Role"],"rt_id": string | null,"session_version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "failed_attempts"?: number,"house_id"?: string | null,"id"?: string,"is_active"?: boolean,"locked_until"?: string | null,"must_change_pin"?: boolean,"name": string,"phone": string,"pin_hash": string,"position"?: Database["public"]['Enums']["Position"] | null,"role"?: Database["public"]['Enums']["Role"],"rt_id"?: string | null,"session_version"?: number
+                  }
+                  Update: {
+                    "failed_attempts"?: number,"house_id"?: string | null,"id"?: string,"is_active"?: boolean,"locked_until"?: string | null,"must_change_pin"?: boolean,"name"?: string,"phone"?: string,"pin_hash"?: string,"position"?: Database["public"]['Enums']["Position"] | null,"role"?: Database["public"]['Enums']["Role"],"rt_id"?: string | null,"session_version"?: number
                   }
                   Relationships: [
                     {
       foreignKeyName: "users_house_id_fkey"
-      columns: ["house_id"]
+      columns: ["house_id","rt_id"]
 isOneToOne: false
       referencedRelation: "houses"
+      referencedColumns: ["id","rt_id"]
+    },{
+      foreignKeyName: "users_rt_id_fkey"
+      columns: ["rt_id"]
+isOneToOne: false
+      referencedRelation: "rts"
       referencedColumns: ["id"]
     }
                   ]
@@ -255,6 +317,9 @@ isOneToOne: false
 "admin_reset_pin":
 { Args: { "p_actor": string,"p_id": string,"p_pin_hash": string }; Returns: undefined
                            },
+"admin_rt":
+{ Args: { "p_actor": string }; Returns: string
+                           },
 "admin_save_house":
 { Args: { "p_actor": string,"p_block": string,"p_id": string,"p_is_active": boolean,"p_number": string }; Returns: string
                            },
@@ -262,7 +327,7 @@ isOneToOne: false
 { Args: { "p_actor": string,"p_path": string }; Returns: undefined
                            },
 "admin_save_resident":
-{ Args: { "p_actor": string,"p_house_id": string,"p_id": string,"p_is_active": boolean,"p_name": string,"p_phone": string,"p_pin_hash": string,"p_role": Database["public"]['Enums']["Role"] }; Returns: string
+{ Args: { "p_actor": string,"p_house_id": string,"p_id": string,"p_is_active": boolean,"p_name": string,"p_phone": string,"p_pin_hash": string,"p_position": Database["public"]['Enums']["Position"],"p_role": Database["public"]['Enums']["Role"] }; Returns: string
                            },
 "admin_save_settings":
 { Args: { "p_actor": string,"p_bank_account": string,"p_bank_holder": string,"p_bank_name": string,"p_due_day": number,"p_fee_amount": number,"p_rt_name": string }; Returns: undefined
@@ -270,8 +335,11 @@ isOneToOne: false
 "approve_payment":
 { Args: { "p_actor": string,"p_payment_id": string,"p_today": string }; Returns: undefined
                            },
+"assert_superadmin":
+{ Args: { "p_actor": string }; Returns: undefined
+                           },
 "cash_month":
-{ Args: { "p_from": string }; Returns: Json
+{ Args: { "p_from": string,"p_rt": string }; Returns: Json
                            },
 "claim_login_attempt":
 { Args: { "p_user_id": string }; Returns: number
@@ -286,7 +354,7 @@ isOneToOne: false
 { Args: { "p_key": string,"p_max": number,"p_window_seconds": number }; Returns: boolean
                            },
 "payable_months":
-{ Args: { "p_current": string,"p_house_id": string }; Returns: {
+{ Args: { "p_current": string,"p_house_id": string,"p_rt": string }; Returns: {
               "amount": number,"bill_id": string,"due_date": string,"period": string
             }[]
                            },
@@ -298,10 +366,22 @@ isOneToOne: false
                            },
 "reverse_cash_entry":
 { Args: { "p_actor": string,"p_entry_id": string,"p_reason": string,"p_today": string }; Returns: undefined
+                           },
+"superadmin_create_rt":
+{ Args: { "p_actor": string,"p_block": string,"p_name": string,"p_number": string,"p_phone": string,"p_pin_hash": string,"p_position": Database["public"]['Enums']["Position"],"p_rt_name": string }; Returns: string
+                           },
+"superadmin_reset_pin":
+{ Args: { "p_actor": string,"p_pin_hash": string,"p_user": string }; Returns: undefined
+                           },
+"superadmin_set_position":
+{ Args: { "p_actor": string,"p_position": Database["public"]['Enums']["Position"],"p_user": string }; Returns: undefined
+                           },
+"superadmin_set_rt_active":
+{ Args: { "p_actor": string,"p_is_active": boolean,"p_rt": string }; Returns: undefined
                            }
           }
           Enums: {
-            "BillStatus": "UNPAID"|"PENDING"|"PAID","LedgerType": "OPENING"|"INCOME"|"EXPENSE","PaymentMethod": "QRIS"|"TRANSFER"|"CASH","PaymentStatus": "PENDING"|"APPROVED"|"REJECTED"|"VOIDED","Role": "RESIDENT"|"ADMIN"
+            "BillStatus": "UNPAID"|"PENDING"|"PAID","LedgerType": "OPENING"|"INCOME"|"EXPENSE","PaymentMethod": "QRIS"|"TRANSFER"|"CASH","PaymentStatus": "PENDING"|"APPROVED"|"REJECTED"|"VOIDED","Position": "CHAIR"|"SECRETARY"|"TREASURER"|"OFFICER","Role": "RESIDENT"|"ADMIN"|"SUPERADMIN"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -417,7 +497,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "BillStatus": ["UNPAID", "PENDING", "PAID"],"LedgerType": ["OPENING", "INCOME", "EXPENSE"],"PaymentMethod": ["QRIS", "TRANSFER", "CASH"],"PaymentStatus": ["PENDING", "APPROVED", "REJECTED", "VOIDED"],"Role": ["RESIDENT", "ADMIN"]
+            "BillStatus": ["UNPAID", "PENDING", "PAID"],"LedgerType": ["OPENING", "INCOME", "EXPENSE"],"PaymentMethod": ["QRIS", "TRANSFER", "CASH"],"PaymentStatus": ["PENDING", "APPROVED", "REJECTED", "VOIDED"],"Position": ["CHAIR", "SECRETARY", "TREASURER", "OFFICER"],"Role": ["RESIDENT", "ADMIN", "SUPERADMIN"]
           }
         }
 } as const

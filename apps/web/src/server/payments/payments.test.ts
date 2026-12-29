@@ -3,9 +3,9 @@ import type { StorageService } from '../storage.service';
 import type { PaymentsRepository } from './payments.repository';
 import { PaymentsService } from './payments.service';
 
-const resident = { id: 'user-1', houseId: 'house-1' };
+const resident = { id: 'user-1', rtId: 'rt-1', houseId: 'house-1' };
 const file = '6f9c1c52-2d1a-4a0e-9b0b-1d2f3a4b5c6d.jpg';
-const input = { count: 1, expectedTotal: 100, idempotencyKey: 'key', method: 'QRIS' as const, proofPath: `house-1/${file}` };
+const input = { count: 1, expectedTotal: 100, idempotencyKey: 'key', method: 'QRIS' as const, proofPath: `rt-1/house-1/${file}` };
 
 function setup(info: { size: number; contentType: string } | null = { size: 1000, contentType: 'image/jpeg' }) {
   const repository = { create: vi.fn(async () => 'payment-1') };
@@ -26,9 +26,9 @@ describe('payment submission', () => {
     );
   });
 
-  it('refuses a proof from another house or a made up path', async () => {
+  it('refuses a proof from another house or RT, or a made up path', async () => {
     const { repository, storage, service } = setup();
-    for (const proofPath of [`house-2/${file}`, `house-1/../house-2/${file}`, 'house-1/x.jpg', file]) {
+    for (const proofPath of [`rt-1/house-2/${file}`, `rt-2/house-1/${file}`, `rt-1/house-1/../house-2/${file}`, 'rt-1/house-1/x.jpg', `house-1/${file}`, file]) {
       await expect(service.submit(resident, { ...input, proofPath })).rejects.toMatchObject({ code: 'INVALID_PROOF' });
     }
     expect(storage.info).not.toHaveBeenCalled();
@@ -43,12 +43,12 @@ describe('payment submission', () => {
     }
   });
 
-  it('gives upload URLs inside the own house folder only', async () => {
+  it('gives upload URLs inside the own RT and house folder only', async () => {
     const { service } = setup();
     await expect(service.proofUploadUrl(resident, 'image/png')).resolves.toMatchObject({
-      path: expect.stringMatching(/^house-1\/[0-9a-f-]{36}\.png$/),
+      path: expect.stringMatching(/^rt-1\/house-1\/[0-9a-f-]{36}\.png$/),
     });
-    await expect(service.proofUploadUrl({ id: 'user-2', houseId: null }, 'image/png'))
+    await expect(service.proofUploadUrl({ id: 'user-2', rtId: 'rt-1', houseId: null }, 'image/png'))
       .rejects.toMatchObject({ code: 'NO_HOUSE' });
   });
 });

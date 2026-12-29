@@ -212,9 +212,9 @@ Rules added in stage 10, enforced in the database:
 | Stage | Result | Checks before reporting |
 | --- | --- | --- |
 | 10 (done) | Migration: RTs, `rt_id`, rewritten SQL functions; existing data becomes the first RT | SQL tests with two RTs |
-| 11 | API scoped by RT | a test tries every route against another RT's data |
+| 11 (done) | API scoped by RT | a test tries every route against another RT's data |
 | 12 | Superadmin screens, positions, first superadmin script | e2e, screenshots |
 
 The live app and database are changed together at the end, after a backup. Applying the migration alone would
 break the running app.
-Until stage 11 is done the application code and the e2e tests do not match the new schema.
+The superadmin has no screens or API until stage 12, so every data route refuses that role.

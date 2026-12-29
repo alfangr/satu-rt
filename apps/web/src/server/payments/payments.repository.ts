@@ -50,10 +50,10 @@ export type NewPayment = {
 export class PaymentsRepository {
   constructor(private readonly supabase: Supabase) {}
 
-  async payableMonths(houseId: string, currentPeriod: string) {
+  async payableMonths(rtId: string, houseId: string, currentPeriod: string) {
     const rows =
       unwrap(
-        await this.supabase.db.rpc('payable_months', { p_house_id: houseId, p_current: `${currentPeriod}-01` }),
+        await this.supabase.db.rpc('payable_months', { p_rt: rtId, p_house_id: houseId, p_current: `${currentPeriod}-01` }),
       ) ?? [];
     return rows.map((row) => ({
       period: row.period.slice(0, 7),
@@ -63,11 +63,12 @@ export class PaymentsRepository {
     }));
   }
 
-  async listByHouse(houseId: string): Promise<PaymentSummary[]> {
+  async listByHouse(rtId: string, houseId: string): Promise<PaymentSummary[]> {
     const rows = unwrap(
       await this.supabase.db
         .from('payments')
         .select(columns)
+        .eq('rt_id', rtId)
         .eq('house_id', houseId)
         .order('created_at', { ascending: false })
         .limit(50),
@@ -75,15 +76,15 @@ export class PaymentsRepository {
     return (rows ?? []).map(toSummary);
   }
 
-  async listPending(): Promise<AdminPayment[]> {
+  async listPending(rtId: string): Promise<AdminPayment[]> {
     const rows = unwrap(
-      await this.supabase.db.from('payments').select(adminColumns).eq('status', 'PENDING').order('created_at').limit(500),
+      await this.supabase.db.from('payments').select(adminColumns).eq('rt_id', rtId).eq('status', 'PENDING').order('created_at').limit(500),
     );
     return (rows ?? []).map(toAdmin);
   }
 
-  async find(id: string): Promise<{ payment: AdminPayment; proofPath: string | null } | null> {
-    const row = unwrap(await this.supabase.db.from('payments').select(adminColumns).eq('id', id).maybeSingle());
+  async find(rtId: string, id: string): Promise<{ payment: AdminPayment; proofPath: string | null } | null> {
+    const row = unwrap(await this.supabase.db.from('payments').select(adminColumns).eq('rt_id', rtId).eq('id', id).maybeSingle());
     return row ? { payment: toAdmin(row), proofPath: row.proof_path } : null;
   }
 
@@ -141,12 +142,12 @@ export class PaymentsRepository {
     ) as string;
   }
 
-  async bankAndQris() {
+  async bankAndQris(rtId: string) {
     return unwrap(
       await this.supabase.db
         .from('settings')
         .select('bank_name, bank_account, bank_holder, qris_path')
-        .eq('id', 1)
+        .eq('rt_id', rtId)
         .maybeSingle(),
     );
   }

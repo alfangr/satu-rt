@@ -102,6 +102,9 @@ SELECT pg_temp.expect((SELECT position = 'OFFICER' FROM users WHERE id = :'chair
   AND (SELECT position = 'CHAIR' FROM users WHERE id = :'officer_a'), 'naming a new chair hands the office over');
 SELECT pg_temp.expect((SELECT count(*) = 1 FROM users WHERE rt_id = :'rt_b' AND position = 'CHAIR'), 'the other RT keeps its chair');
 
+SELECT admin_save_resident(:'officer_a', :'officer_a', NULL, 'Chair by another name', '628000000102', 'ADMIN', true, NULL, NULL);
+SELECT pg_temp.expect((SELECT position = 'CHAIR' FROM users WHERE id = :'officer_a'), 'saving without a position keeps it');
+
 -- ---------- Superadmin ----------
 SELECT pg_temp.denied('SELECT superadmin_create_rt({chair_a}, ''RT C'', ''X'', ''628000000999'', ''CHAIR'', ''x'', NULL, NULL)', 'FORBIDDEN');
 SELECT pg_temp.denied('SELECT superadmin_reset_pin({chair_a}, {chair_b}, ''y'')', 'FORBIDDEN');

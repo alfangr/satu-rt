@@ -1,10 +1,13 @@
-import type { Role } from '@satu-rt/shared';
+import type { Position, Role } from '@satu-rt/shared';
 import { Supabase } from '../supabase';
 
 export type UserRecord = {
   id: string;
   name: string;
   role: Role;
+  /** Null only for the superadmin, who belongs to no RT. */
+  rtId: string | null;
+  position: Position | null;
   houseId: string | null;
   house: { block: string; number: string } | null;
   pinHash: string;
@@ -13,8 +16,11 @@ export type UserRecord = {
   sessionVersion: number;
 };
 
+/** A user of an RT. Every route that touches RT data receives one. */
+export type TenantUser = UserRecord & { rtId: string };
+
 const columns =
-  'id, name, role, house_id, pin_hash, is_active, must_change_pin, session_version, house:houses(block, number)';
+  'id, name, role, position, rt_id, house_id, pin_hash, is_active, must_change_pin, session_version, house:houses(block, number), rt:rts(is_active)';
 
 function unwrap<T>(result: { data: T; error: { message: string } | null }): T {
   if (result.error) throw new Error(result.error.message);
@@ -80,10 +86,13 @@ export class AuthRepository {
       id: row.id,
       name: row.name,
       role: row.role,
+      rtId: row.rt_id,
+      position: row.position,
       houseId: row.house_id,
       house: row.house,
       pinHash: row.pin_hash,
-      isActive: row.is_active,
+      // Switching an RT off signs all of its users out.
+      isActive: row.is_active && (row.rt?.is_active ?? true),
       mustChangePin: row.must_change_pin,
       sessionVersion: row.session_version,
     };

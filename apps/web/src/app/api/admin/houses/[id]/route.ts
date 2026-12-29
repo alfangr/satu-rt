@@ -4,8 +4,8 @@ import { HttpStatus } from '@/server/http-status';
 import { adminRoute, body, uuid } from '@/server/route';
 import { services } from '@/server/services';
 
-export const GET = adminRoute(async ({ params }) => {
-  const house = await services().adminRepository.findHouse(uuid(params.id));
+export const GET = adminRoute(async ({ params, user }) => {
+  const house = await services().adminRepository.findHouse(user.rtId, uuid(params.id));
   if (!house) throw new AppError('NOT_FOUND', HttpStatus.NOT_FOUND);
   return house;
 });

@@ -1,4 +1,4 @@
 import { toSessionUser } from '@/server/auth/auth.service';
-import { userRoute } from '@/server/route';
+import { accountRoute } from '@/server/route';
 
-export const GET = userRoute(({ user }) => toSessionUser(user), { allowPinChange: true });
+export const GET = accountRoute(({ user }) => toSessionUser(user));

@@ -25,24 +25,33 @@ function check(error: { message: string } | null) {
 
 const pinHash = await argon2.hash('123456');
 
+const existing = await db.from('rts').select('id').eq('name', 'Sample RT').limit(1);
+check(existing.error);
+let rtId = existing.data?.[0]?.id;
+if (!rtId) {
+  const created = await db.from('rts').insert({ name: 'Sample RT' }).select('id').single();
+  if (created.error) throw new Error(created.error.message);
+  rtId = created.data.id;
+}
+
 check(
   (await db.from('settings').upsert(
-    { id: 1, rt_name: 'Sample RT', fee_amount: FEE, due_day: DUE_DAY },
-    { onConflict: 'id', ignoreDuplicates: true },
+    { rt_id: rtId, fee_amount: FEE, due_day: DUE_DAY },
+    { onConflict: 'rt_id', ignoreDuplicates: true },
   )).error,
 );
 
 for (const { block, number, name, phone, role } of houses) {
   check(
-    (await db.from('houses').upsert({ block, number }, { onConflict: 'block,number', ignoreDuplicates: true }))
+    (await db.from('houses').upsert({ rt_id: rtId, block, number }, { onConflict: 'rt_id,block,number', ignoreDuplicates: true }))
       .error,
   );
-  const house = await db.from('houses').select('id').eq('block', block).eq('number', number).single();
+  const house = await db.from('houses').select('id').eq('rt_id', rtId).eq('block', block).eq('number', number).single();
   if (house.error) throw new Error(house.error.message);
 
   check(
     (await db.from('users').upsert(
-      { house_id: house.data.id, name, phone, role, pin_hash: pinHash },
+      { rt_id: rtId, house_id: house.data.id, name, phone, role, position: role === 'ADMIN' ? 'CHAIR' : null, pin_hash: pinHash },
       { onConflict: 'phone', ignoreDuplicates: true },
     )).error,
   );

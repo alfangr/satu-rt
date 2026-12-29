@@ -10,7 +10,9 @@ export const changePinSchema = z
     message: 'PIN baru harus berbeda dari PIN lama',
   });
 
-export type Role = 'RESIDENT' | 'ADMIN';
+export type Role = 'RESIDENT' | 'ADMIN' | 'SUPERADMIN';
+export const positions = ['CHAIR', 'SECRETARY', 'TREASURER', 'OFFICER'] as const;
+export type Position = (typeof positions)[number];
 
 export type SessionUser = {
   id: string;
@@ -32,4 +34,4 @@ export type AuthErrorCode =
 
 export type ErrorCode = AuthErrorCode | 'NOT_FOUND' | 'DUPLICATE_HOUSE' | 'DUPLICATE_PHONE' | 'SELF_CHANGE' | 'DUPLICATE_BILL' | 'FUTURE_PERIOD' | 'NO_SETTINGS'
   | 'NO_HOUSE' | 'ALREADY_PROCESSED' | 'AMOUNT_CHANGED' | 'NOTHING_TO_PAY' | 'INVALID_PROOF'
-  | 'ALREADY_REVERSED' | 'OPENING_EXISTS' | 'FUTURE_DATE' | 'BILL_NOT_DELETABLE' | 'INVALID_ATTACHMENT';
+  | 'NOT_CHAIR' | 'ALREADY_REVERSED' | 'OPENING_EXISTS' | 'FUTURE_DATE' | 'BILL_NOT_DELETABLE' | 'INVALID_ATTACHMENT';

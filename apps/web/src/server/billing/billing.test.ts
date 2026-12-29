@@ -30,11 +30,11 @@ describe('billing', () => {
     expect(repository.addBill).toHaveBeenCalledTimes(1);
   });
 
-  it('reads only the signed-in house', async () => {
+  it('reads only the signed-in house of the signed-in RT', async () => {
     const { repository, service } = setup();
-    await service.ownBills({ houseId: 'house-1' });
-    expect(repository.listByHouse).toHaveBeenCalledWith('house-1');
-    await expect(service.ownBills({ houseId: null })).resolves.toEqual([]);
+    await service.ownBills({ rtId: 'rt-1', houseId: 'house-1' });
+    expect(repository.listByHouse).toHaveBeenCalledWith('rt-1', 'house-1');
+    await expect(service.ownBills({ rtId: 'rt-1', houseId: null })).resolves.toEqual([]);
     expect(repository.listByHouse).toHaveBeenCalledTimes(1);
   });
 });

@@ -6,13 +6,13 @@ import { BillingRepository } from './billing.repository';
 export class BillingService {
   constructor(private readonly repository: BillingRepository) {}
 
-  /** The house always comes from the session, never from the request. */
-  async ownBills(user: { houseId: string | null }): Promise<Bill[]> {
-    return user.houseId ? this.repository.listByHouse(user.houseId) : [];
+  /** The RT and the house always come from the session, never from the request. */
+  async ownBills(user: { rtId: string; houseId: string | null }): Promise<Bill[]> {
+    return user.houseId ? this.repository.listByHouse(user.rtId, user.houseId) : [];
   }
 
-  overdue(now = new Date()): Promise<AdminBill[]> {
-    return this.repository.listOverdue(jakartaToday(now));
+  overdue(rtId: string, now = new Date()): Promise<AdminBill[]> {
+    return this.repository.listOverdue(rtId, jakartaToday(now));
   }
 
   async issueCurrentBills(now = new Date()) {

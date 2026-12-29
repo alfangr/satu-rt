@@ -22,7 +22,7 @@ const routes = Object.entries(modules).flatMap(([file, module]) =>
 );
 
 /** Routes reachable without a session. Anything else must refuse. */
-const open = ['GET /api/health', 'GET /api/rt', 'POST /api/auth/login', 'POST /api/auth/logout'];
+const open = ['GET /api/health', 'POST /api/auth/login', 'POST /api/auth/logout'];
 const name = (route: { method: string; path: string }) => `${route.method} ${route.path}`;
 
 const call = async (route: (typeof routes)[number], cookie = '') =>
@@ -34,7 +34,7 @@ const session = async () => `${SESSION_COOKIE}=${await new SessionService().sign
 
 beforeEach(() => {
   mocks.user = {
-    id: 'user-1', name: 'Sample', role: 'RESIDENT', houseId: 'house-1', house: null,
+    id: 'user-1', name: 'Sample', role: 'RESIDENT', rtId: 'rt-1', position: null, houseId: 'house-1', house: null,
     pinHash: '', isActive: true, mustChangePin: false, sessionVersion: 0,
   };
 });
@@ -58,6 +58,16 @@ describe('API access', () => {
 
   it('lets only the own profile and PIN change through before the first PIN change', async () => {
     mocks.user!.mustChangePin = true;
+    const passed = [];
+    for (const route of routes.filter((item) => !open.includes(name(item)) && item.path !== '/api/cron/bills')) {
+      const response = await call(route, await session());
+      if (response.status !== 403) passed.push(name(route));
+    }
+    expect(passed.sort()).toEqual(['GET /api/auth/me', 'POST /api/auth/change-pin']);
+  });
+
+  it('keeps the superadmin away from RT data', async () => {
+    Object.assign(mocks.user!, { role: 'SUPERADMIN', rtId: null, houseId: null });
     const passed = [];
     for (const route of routes.filter((item) => !open.includes(name(item)) && item.path !== '/api/cron/bills')) {
       const response = await call(route, await session());
