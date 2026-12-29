@@ -58,17 +58,20 @@ rate_limits       key, window_start, count
 
 | Token | Value | Contrast |
 | --- | --- | --- |
-| bg / surface | `#FAF8F4` / `#FFFFFF` | |
-| text / muted | `#1F1D1A` / `#5C574F` | 15.9 / 6.8 on bg |
-| line / control | `#E4DFD6` / `#8A8378` | input border 3.5 |
-| primary / pressed | `#14503A` / `#0F3D2C` | white text 9.4 |
+| bg / surface | `#F1F6F4` / `#FFFFFF` | |
+| text / muted | `#17231F` / `#4B5B57` | dark on light |
+| line / control | `#D9E6E2` / `#718680` | control is the input border |
+| field / sky | `#EEF3F2` / `#D3E7E3` | input fill, illustration sky |
+| primary / pressed | `#1F5E55` / `#164740` | white text |
 | paid ("Lunas") | `#1B6B3A` on `#E6F2EA` | 5.7 |
 | pending ("Menunggu") | `#7F4C00` on `#FBF0D9` | 6.3 |
 | overdue ("Menunggak") | `#A8261B` on `#FBE9E7` | 6.1 |
 
 - Font: Plus Jakarta Sans. Sizes 16 / 18 / 20 / 24 / 32. Weights 400, 600, 700. Rupiah uses `tabular-nums`.
 - Spacing: 4, 8, 12, 16, 24, 32, 48.
-- Radius: 6 (inputs, buttons), 10 (sheet, dialog), full only for status badges.
+- Radius: 14 (inputs), 20 (sheet, dialog, panel), 28 (cards over the illustration), full for buttons and badges.
+- Illustration: one original neighbourhood scene (`packages/ui/src/scenery.tsx`) on the sign-in screens, the
+  resident home and the admin overview. Working pages stay plain. Changed on 2026-12-29 on the owner's request.
 - Shadow: only for layers above the page (sheet, drawer, dialog, toast).
 - Duration: press 100ms, page 200ms, sheet and drawer 250ms, total amount 250ms, ease-out.
 - Touch targets: at least 44px, primary button 52px.
@@ -168,3 +171,43 @@ On phones the menu button at the top left opens a drawer from the left, and tabl
 - A reversal entry has the same type as the original and a negative amount, dated the day it is made.
 - Receipt numbers look like `RCP-202612-0001` and restart each month. A voided receipt stays readable, marked as cancelled.
 - Admins may delete an unpaid bill of a past month (approved 2026-12-29). The deletion is kept in the audit log.
+
+## 6. Multi-RT (approved 2026-12-29)
+
+The owner chose to serve many RTs from one deployment. Nothing below is built yet. `docs/PRD/MVP.md` is updated
+as the stages land.
+
+### Model
+
+- New table `rts` (id, name, active flag). Each RT has its own settings, bank account and QRIS.
+- `rt_id` on settings, houses, users, ledger entries, payments, receipt counters and audit logs.
+  House numbers and receipt numbers are unique per RT. A phone number stays unique across the service.
+- Roles: `SUPERADMIN` (the service owner, belongs to no RT), `ADMIN`, `RESIDENT`.
+- An admin has a position: `CHAIR` ("Ketua RT"), `SECRETARY` ("Sekretaris"), `TREASURER` ("Bendahara"),
+  `OFFICER` ("Pengurus").
+
+### Access
+
+- The RT always comes from the session, never from the request. SQL functions also reject a target of another RT.
+- Upload paths are prefixed with the RT, and a path of another RT is refused.
+- The superadmin registers an RT together with its first admin, can switch an RT off and can reset an admin PIN.
+  The superadmin sees no bills, payments or cash of an RT.
+- The RT name leaves the public sign-in screen: before sign-in the RT is unknown.
+
+### Decisions (approved by the owner)
+
+- Only the `CHAIR` of an RT appoints or removes its admins. Every admin can still verify payments.
+  Positions of the first RT's existing admins are set by the superadmin.
+- Only the superadmin registers an RT. There is no self sign-up.
+- One phone number belongs to one RT.
+
+### Stages
+
+| Stage | Result | Checks before reporting |
+| --- | --- | --- |
+| 10 | Migration: RTs, `rt_id`, rewritten SQL functions; existing data becomes the first RT | SQL tests with two RTs |
+| 11 | API scoped by RT | a test tries every route against another RT's data |
+| 12 | Superadmin screens, positions, first superadmin script | e2e, screenshots |
+
+The live app and database are changed together at the end, after a backup. Applying the migration alone would
+break the running app.
