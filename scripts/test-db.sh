@@ -10,4 +10,11 @@ run() { docker exec -i "$name" psql -U postgres -v ON_ERROR_STOP=1 -q "$@"; }
 run -c 'CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS;'
 for file in supabase/migrations/*.sql; do run < "$file"; done
 for file in supabase/tests/*.sql; do run -o /dev/null < "$file"; done
+# Existing data must survive the multi-RT migration.
+run -c 'CREATE DATABASE upgrade'
+for file in supabase/migrations/*.sql; do
+  case "$file" in *_multi_rt.sql) run -d upgrade -o /dev/null < supabase/tests/upgrade/before.sql ;; esac
+  run -d upgrade < "$file"
+done
+run -d upgrade -o /dev/null < supabase/tests/upgrade/after.sql
 echo "Database tests passed."

@@ -20,11 +20,12 @@ BEGIN
 END;
 $$;
 
-INSERT INTO settings (id, rt_name, fee_amount, due_day) VALUES (1, 'Test RT', 100, 10);
-INSERT INTO houses (id, block, number) VALUES
-  ('00000000-0000-0000-0000-000000000001', 'T', '1'), ('00000000-0000-0000-0000-000000000002', 'T', '2');
-INSERT INTO users (id, house_id, name, phone, pin_hash, role) VALUES
-  ('00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-000000000001', 'Admin', '628000000001', 'x', 'ADMIN');
+INSERT INTO rts (id, name) VALUES ('00000000-0000-0000-0000-0000000000f1', 'Test RT');
+INSERT INTO settings (rt_id, fee_amount, due_day) VALUES ('00000000-0000-0000-0000-0000000000f1', 100, 10);
+INSERT INTO houses (rt_id, id, block, number) VALUES
+  ('00000000-0000-0000-0000-0000000000f1', '00000000-0000-0000-0000-000000000001', 'T', '1'), ('00000000-0000-0000-0000-0000000000f1', '00000000-0000-0000-0000-000000000002', 'T', '2');
+INSERT INTO users (rt_id, position, id, house_id, name, phone, pin_hash, role) VALUES
+  ('00000000-0000-0000-0000-0000000000f1', 'CHAIR', '00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-000000000001', 'Admin', '628000000001', 'x', 'ADMIN');
 INSERT INTO bills (house_id, period, amount, due_date) VALUES
   ('00000000-0000-0000-0000-000000000001', '2026-11-01', 90, '2026-11-10'),
   ('00000000-0000-0000-0000-000000000001', '2026-12-01', 100, '2026-12-10');
@@ -33,7 +34,7 @@ INSERT INTO bills (house_id, period, amount, due_date) VALUES
 \set admin '''00000000-0000-0000-0000-00000000000a'''
 
 SELECT pg_temp.expect(
-  (SELECT count(*) = 14 AND min(period) = '2026-11-01' AND max(period) = '2027-12-01' FROM payable_months(:house, '2026-12-01')),
+  (SELECT count(*) = 14 AND min(period) = '2026-11-01' AND max(period) = '2027-12-01' FROM payable_months('00000000-0000-0000-0000-0000000000f1', :house, '2026-12-01')),
   'payable months are arrears first, then up to 12 months ahead');
 SELECT pg_temp.expect_error($q$SELECT create_payment('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000a', '2026-12-01', 2, 999, 'QRIS', 'a', 'k0')$q$, 'AMOUNT_CHANGED');
 SELECT pg_temp.expect_error($q$SELECT create_payment('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000a', '2026-12-01', 15, 1500, 'QRIS', 'a', 'k0')$q$, 'NOTHING_TO_PAY');

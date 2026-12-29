@@ -201,13 +201,20 @@ as the stages land.
 - Only the superadmin registers an RT. There is no self sign-up.
 - One phone number belongs to one RT.
 
+Rules added in stage 10, enforced in the database:
+
+- An RT has at most one `CHAIR`. Naming another one hands the office over; the former chair becomes `OFFICER`.
+- Resetting another admin's PIN also needs the chair, because it hands over the account.
+- Admin writes take the RT from the acting admin. `payable_months` and `cash_month` require it as an argument.
+
 ### Stages
 
 | Stage | Result | Checks before reporting |
 | --- | --- | --- |
-| 10 | Migration: RTs, `rt_id`, rewritten SQL functions; existing data becomes the first RT | SQL tests with two RTs |
+| 10 (done) | Migration: RTs, `rt_id`, rewritten SQL functions; existing data becomes the first RT | SQL tests with two RTs |
 | 11 | API scoped by RT | a test tries every route against another RT's data |
 | 12 | Superadmin screens, positions, first superadmin script | e2e, screenshots |
 
 The live app and database are changed together at the end, after a backup. Applying the migration alone would
 break the running app.
+Until stage 11 is done the application code and the e2e tests do not match the new schema.
