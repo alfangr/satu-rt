@@ -13,11 +13,19 @@ export const changePinSchema = z
 export type Role = 'RESIDENT' | 'ADMIN' | 'SUPERADMIN';
 export const positions = ['CHAIR', 'SECRETARY', 'TREASURER', 'OFFICER'] as const;
 export type Position = (typeof positions)[number];
+export const positionLabels: Record<Position, string> = {
+  CHAIR: 'Ketua RT',
+  SECRETARY: 'Sekretaris',
+  TREASURER: 'Bendahara',
+  OFFICER: 'Pengurus',
+};
 
 export type SessionUser = {
   id: string;
   name: string;
   role: Role;
+  /** Admins only. */
+  position: Position | null;
   houseId: string | null;
   house: { block: string; number: string } | null;
   mustChangePin: boolean;

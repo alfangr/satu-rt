@@ -1,8 +1,8 @@
 'use client';
 
-import { currentPeriod, type AdminBill, type House, type Resident } from '@satu-rt/shared';
+import { currentPeriod, positionLabels, type AdminBill, type House, type Resident, type SessionUser } from '@satu-rt/shared';
 import {
-  api, Button, ConfirmDialog, Dialog, EmptyState, ErrorState, errorMessages, List, ListItem, ListSkeleton,
+  api, Button, ConfirmDialog, EmptyState, ErrorState, errorMessages, List, ListItem, ListSkeleton,
   Skeleton, useResource, useToast,
 } from '@satu-rt/ui';
 import { ArrowLeft } from 'lucide-react';
@@ -11,7 +11,7 @@ import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import { CashForm } from '@/components/admin/cash-form';
 import { DuesStrip } from '@/components/admin/dues-strip';
-import { HouseForm, ResidentForm } from '@/components/admin/forms';
+import { HouseForm, InitialPinDialog, ResidentForm } from '@/components/admin/forms';
 import { HousePayments, UnpaidBills } from '@/components/admin/house-records';
 import { PageHeader, Panel } from '@/components/admin/layout-parts';
 
@@ -26,6 +26,7 @@ export default function HousePage() {
   const { id } = useParams<{ id: string }>();
   const toast = useToast();
   const { data: house, failed, reload } = useResource<House>(`/admin/houses/${id}`);
+  const { data: me, reload: reloadMe } = useResource<SessionUser>('/auth/me');
   const [open, setOpen] = useState<Open>();
   const [resetting, setResetting] = useState(false);
   const close = () => setOpen(undefined);
@@ -49,7 +50,7 @@ export default function HousePage() {
       </Link>
       {failed && <ErrorState onRetry={reload} />}
       {!house && !failed && <ListSkeleton />}
-      {house && (
+      {house && me && (
         <>
           <PageHeader
             title={`Blok ${house.block} No. ${house.number}`}
@@ -90,19 +91,23 @@ export default function HousePage() {
                       <>
                         <span className="block tabular-nums">{`0${resident.phone.slice(2)}`}</span>
                         <span className="block">
-                          {resident.role === 'ADMIN' ? 'Pengurus' : 'Warga'}
+                          {resident.position ? positionLabels[resident.position] : 'Warga'}
                           {resident.isActive ? '' : ', nonaktif'}
                         </span>
                       </>
                     }
                     trailing={
                       <span className="flex flex-col gap-2 sm:flex-row">
-                        <Button variant="secondary" onClick={() => setOpen({ kind: 'resident', resident })}>
-                          Ubah
-                        </Button>
-                        <Button variant="ghost" onClick={() => setOpen({ kind: 'reset', resident })}>
-                          Reset PIN
-                        </Button>
+                        {(resident.role !== 'ADMIN' || me.position === 'CHAIR' || resident.id === me.id) && (
+                          <Button variant="secondary" onClick={() => setOpen({ kind: 'resident', resident })}>
+                            Ubah
+                          </Button>
+                        )}
+                        {resident.id !== me.id && (resident.role !== 'ADMIN' || me.position === 'CHAIR') && (
+                          <Button variant="ghost" onClick={() => setOpen({ kind: 'reset', resident })}>
+                            Reset PIN
+                          </Button>
+                        )}
                       </span>
                     }
                   />
@@ -135,6 +140,7 @@ export default function HousePage() {
           )}
           {open?.kind === 'resident' && (
             <ResidentForm
+              me={me}
               houseId={house.id}
               resident={open.resident}
               onClose={close}
@@ -146,6 +152,8 @@ export default function HousePage() {
                   toast.success('Data warga disimpan');
                 }
                 void reload();
+                // Naming another chair changes what this admin may do.
+                void reloadMe();
               }}
             />
           )}
@@ -160,15 +168,7 @@ export default function HousePage() {
           >
             <p>{open?.kind === 'reset' ? `${open.resident.name} akan keluar dari semua perangkat dan mendapat PIN baru.` : ''}</p>
           </ConfirmDialog>
-          <Dialog open={open?.kind === 'pin'} onClose={close} title="PIN awal">
-            {open?.kind === 'pin' && (
-              <>
-                <p>Sampaikan PIN ini kepada {open.name}. PIN hanya ditampilkan sekali.</p>
-                <p className="text-3xl font-bold tracking-[0.3em] tabular-nums">{open.pin}</p>
-                <Button onClick={close}>Sudah dicatat</Button>
-              </>
-            )}
-          </Dialog>
+          <InitialPinDialog value={open?.kind === 'pin' ? open : undefined} onClose={close} />
         </>
       )}
     </div>

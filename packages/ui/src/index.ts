@@ -18,3 +18,4 @@ export * from './brand';
 export * from './scenery';
 export * from './resource';
 export * from './select';
+export * from './brand';

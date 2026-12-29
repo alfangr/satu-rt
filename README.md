@@ -1,8 +1,9 @@
 # SatuRT
 
-Dues and cash book for one RT (neighborhood unit). The interface is in Indonesian.
+Dues and cash book for RTs (neighborhood units). Each RT sees only its own data. The interface is in Indonesian.
 
 - **Residents** (`/`, phone first): see bills, pay by QRIS or transfer with a proof photo, read the cash book, open receipts.
+- **Superadmin** (`/admin/rts`): register RTs and their admins. Sees no resident or money data.
 - **Admins** (`/admin`): verify payments, record cash, keep the cash book, manage houses and residents.
 
 It is one Next.js application in `apps/web`. Pages and API (`/api`) are deployed together.

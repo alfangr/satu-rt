@@ -11,6 +11,7 @@ import { PaymentsRepository } from './payments/payments.repository';
 import { PaymentsService } from './payments/payments.service';
 import { ReceiptsRepository, ReceiptsService } from './receipts/receipts.service';
 import { StorageService } from './storage.service';
+import { SuperadminRepository } from './superadmin/superadmin.repository';
 import { Supabase } from './supabase';
 
 function create() {
@@ -25,6 +26,7 @@ function create() {
     users,
     auth: new AuthService(users),
     adminRepository,
+    superadminRepository: new SuperadminRepository(supabase),
     admin: new AdminService(adminRepository),
     billingRepository,
     billing: new BillingService(billingRepository),

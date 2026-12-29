@@ -1,6 +1,6 @@
 'use client';
 
-import type { AdminPayment, AppSettings, SessionUser } from '@satu-rt/shared';
+import type { AdminPayment, SessionUser } from '@satu-rt/shared';
 import { api, ConfirmDialog, Drawer, SessionGate, useResource, useToast } from '@satu-rt/ui';
 import { clsx } from 'clsx';
 import { BadgeCheck, BookOpen, House, LogOut, Menu, Settings, Smartphone, Users, Wallet } from 'lucide-react';
@@ -71,11 +71,11 @@ function Shell({ user, children }: { user: SessionUser; children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const toast = useToast();
-  const settings = useResource<{ settings: AppSettings | null }>('/admin/settings');
+  const settings = useResource<{ rtName: string }>('/admin/settings');
   const pending = useResource<AdminPayment[]>('/admin/payments');
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirming, setConfirming] = useState(false);
-  const rtName = settings.data?.settings?.rtName ?? 'SatuRT';
+  const rtName = settings.data?.rtName ?? 'SatuRT';
   const waiting = pending.data?.length ?? 0;
 
   const refresh = pending.reload;

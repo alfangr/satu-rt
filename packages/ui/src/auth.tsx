@@ -43,7 +43,7 @@ export const errorMessages: Record<ErrorCode | 'NETWORK', string> = {
   FUTURE_PERIOD: 'Pilih bulan ini atau bulan sebelumnya.',
   NO_SETTINGS: 'Isi iuran dan jatuh tempo di Pengaturan terlebih dahulu.',
   DUPLICATE_HOUSE: 'Rumah dengan blok dan nomor ini sudah ada.',
-  DUPLICATE_PHONE: 'Nomor HP ini sudah dipakai warga lain.',
+  DUPLICATE_PHONE: 'Nomor HP ini sudah dipakai akun lain.',
   NOT_CHAIR: 'Hanya Ketua RT yang bisa mengatur pengurus.',
   SELF_CHANGE: 'Akun Anda sendiri tidak bisa diubah seperti ini. Minta pengurus lain.',
   INVALID_INPUT: 'Periksa kembali isian Anda.',
@@ -217,6 +217,8 @@ export function SessionGate({
     if (result.code === 'UNAUTHENTICATED') return redirect('/login');
     if (!result.data) return setFailure('NETWORK');
     if (result.data.mustChangePin) return redirect('/change-pin');
+    // The superadmin has one page of their own. A full load, because it may live in another root layout.
+    if (result.data.role === 'SUPERADMIN' && role !== 'SUPERADMIN') return window.location.assign('/admin/rts');
     if (role && result.data.role !== role) return setFailure('FORBIDDEN');
     setUser(result.data);
   }, [role, redirect]);
@@ -228,8 +230,8 @@ export function SessionGate({
   if (failure === 'FORBIDDEN') {
     return (
       <main className="mx-auto max-w-[430px] p-4">
-        <h1 className="text-xl font-bold">Khusus pengurus</h1>
-        <p className="text-muted">Akun ini tidak punya akses ke dashboard pengurus.</p>
+        <h1 className="text-xl font-bold">{role === 'SUPERADMIN' ? 'Khusus pengelola aplikasi' : 'Khusus pengurus'}</h1>
+        <p className="text-muted">Akun ini tidak punya akses ke halaman ini.</p>
         <Button
           variant="secondary"
           className="mt-4"

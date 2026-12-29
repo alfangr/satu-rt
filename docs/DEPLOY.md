@@ -9,17 +9,32 @@ Do not turn it into the real one.
 
 1. Create a new Supabase project and run every file in `supabase/migrations/` in order.
 2. Put its URL and secret key in `apps/web/.env` for this one step.
-3. Create the first admin. The command prints a random initial PIN once.
+3. Create the superadmin, the owner of the service. The command prints a random initial PIN once.
+   The phone number must not be used by any RT account.
 
    ```sh
-   RT_NAME="RT 05" FEE=75000 ADMIN_NAME="Full name" ADMIN_PHONE=081234567890 BLOCK=A NUMBER=1 \
-     npm run admin:create -w @satu-rt/web
+   NAME="Full name" PHONE=081234567890 npm run superadmin:create -w @satu-rt/web
    ```
 
-4. Sign in at `/admin`, change the PIN, then fill in the settings, the houses, the residents,
-   the opening cash balance and any old arrears.
+4. Sign in at `/admin`, change the PIN, then choose "Tambah RT" to register an RT with its chair.
+5. The chair signs in and fills in the settings, the houses, the residents, the opening cash balance
+   and any old arrears.
 
 Do not run the seed on this database.
+
+## Upgrading a single RT installation to multi-RT
+
+The existing data becomes the first RT. The previous application stops working once the migration
+is applied, so do these in one sitting:
+
+1. Back up the database (section 5).
+2. Run `supabase/migrations/20261230000000_multi_rt.sql` in the SQL Editor.
+3. Deploy the matching application.
+4. Create the superadmin (command in section 1, step 3).
+5. Sign in as the superadmin and give the chair of the first RT the position "Ketua RT". Until then
+   nobody in that RT can add or remove admins.
+
+Everyone stays signed in, and files uploaded earlier remain readable.
 
 ## 2. Push to a private GitHub repository
 

@@ -213,8 +213,9 @@ Rules added in stage 10, enforced in the database:
 | --- | --- | --- |
 | 10 (done) | Migration: RTs, `rt_id`, rewritten SQL functions; existing data becomes the first RT | SQL tests with two RTs |
 | 11 (done) | API scoped by RT | a test tries every route against another RT's data |
-| 12 | Superadmin screens, positions, first superadmin script | e2e, screenshots |
+| 12 (done) | Superadmin screens, positions, first superadmin script | e2e, screenshots |
 
 The live app and database are changed together at the end, after a backup. Applying the migration alone would
 break the running app.
-The superadmin has no screens or API until stage 12, so every data route refuses that role.
+The superadmin has routes under `/api/superadmin` only; every RT data route refuses that role.
+The upgrade steps for the live installation are in `docs/DEPLOY.md`.

@@ -49,6 +49,10 @@ export const userRoute = (run: Run<Context & { user: TenantUser }>, access: Omit
   // authorize refuses users without an RT unless allowNoRt is set, so rtId is present here.
   signedIn(run as Run<Context & { user: UserRecord }>, access);
 
+/** For the owner of the service: registers RTs and their admins. Sees no resident or money data. */
+export const superadminRoute = (run: Run<Context & { user: UserRecord }>) =>
+  signedIn(run, { roles: ['SUPERADMIN'], allowNoRt: true });
+
 export const adminRoute = (run: Run<Context & { user: TenantUser }>) => userRoute(run, { roles: ['ADMIN'] });
 
 const invalid = () => new AppError('INVALID_INPUT', HttpStatus.BAD_REQUEST);

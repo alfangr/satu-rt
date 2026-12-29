@@ -1,15 +1,8 @@
 import { HttpStatus } from '../http-status';
 import type { ResidentInput } from '@satu-rt/shared';
-import argon2 from 'argon2';
-import { randomInt } from 'node:crypto';
 import { AppError } from '../database.error';
+import { createPin } from '../pin';
 import { AdminRepository } from './admin.repository';
-
-/** Random initial PIN, shown to the admin once. */
-async function createPin() {
-  const pin = randomInt(0, 1_000_000).toString().padStart(6, '0');
-  return { pin, pinHash: await argon2.hash(pin) };
-}
 
 export class AdminService {
   constructor(private readonly repository: AdminRepository) {}

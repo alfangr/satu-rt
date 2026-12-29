@@ -75,6 +75,11 @@ export class AdminRepository {
     unwrap(await this.supabase.db.rpc('admin_reset_pin', { p_actor: actorId, p_id: id, p_pin_hash: pinHash }));
   }
 
+  /** A new RT has a name before it has settings. */
+  async getRtName(rtId: string): Promise<string> {
+    return unwrap(await this.supabase.db.from('rts').select('name').eq('id', rtId).single())!.name;
+  }
+
   async getSettings(rtId: string): Promise<AppSettings | null> {
     const row = unwrap(await this.supabase.db.from('settings').select('*, rt:rts!inner(name)').eq('rt_id', rtId).maybeSingle());
     if (!row) return null;

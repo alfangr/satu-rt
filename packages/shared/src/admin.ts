@@ -50,3 +50,24 @@ export type AppSettings = {
   bankAccount: string | null;
   bankHolder: string | null;
 };
+
+const optionalLabel = z.string().trim().max(10, 'Maksimal 10 karakter').toUpperCase();
+
+/** A new RT always comes with its first admin. The house of that admin is optional. */
+export const newRtSchema = z
+  .object({
+    rtName: settingsSchema.shape.rtName,
+    name: residentSchema.shape.name,
+    phone: phoneSchema,
+    position: z.enum(positions),
+    block: optionalLabel,
+    number: optionalLabel,
+  })
+  .refine((value) => !value.block === !value.number, { path: ['number'], message: 'Isi blok dan nomor, atau kosongkan keduanya' });
+export const rtStatusSchema = z.object({ isActive: z.boolean() });
+export const positionSchema = z.object({ position: z.enum(positions) });
+
+export type NewRtInput = z.infer<typeof newRtSchema>;
+/** What the superadmin sees: RTs and their admins, never residents or money. */
+export type RtAdmin = { id: string; name: string; phone: string; position: Position; isActive: boolean };
+export type Rt = { id: string; name: string; isActive: boolean; admins: RtAdmin[] };

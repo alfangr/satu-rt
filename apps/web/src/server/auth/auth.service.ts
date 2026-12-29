@@ -12,8 +12,8 @@ const MAX_ATTEMPTS = 5;
 let dummyHash: Promise<string> | undefined;
 
 export function toSessionUser(user: UserRecord): SessionUser {
-  const { id, name, role, houseId, house, mustChangePin } = user;
-  return { id, name, role, houseId, house, mustChangePin };
+  const { id, name, role, position, houseId, house, mustChangePin } = user;
+  return { id, name, role, position, houseId, house, mustChangePin };
 }
 
 export class AuthService {
@@ -31,7 +31,7 @@ export class AuthService {
       throw new AuthError('INVALID_CREDENTIALS');
     }
     await this.checkPin(user, pin);
-    if (user.role === 'ADMIN') await this.users.audit(user.id, 'LOGIN');
+    if (user.role !== 'RESIDENT') await this.users.audit(user.id, 'LOGIN');
     return user;
   }
 
@@ -39,7 +39,7 @@ export class AuthService {
     await this.checkPin(user, currentPin);
     const updated = await this.users.updatePin(user.id, await argon2.hash(newPin), user.sessionVersion);
     if (!updated) throw new AuthError('UNAUTHENTICATED');
-    if (user.role === 'ADMIN') await this.users.audit(user.id, 'CHANGE_PIN');
+    if (user.role !== 'RESIDENT') await this.users.audit(user.id, 'CHANGE_PIN');
     return { ...user, mustChangePin: false, sessionVersion: user.sessionVersion + 1 };
   }
 

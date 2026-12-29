@@ -78,6 +78,14 @@ const cashEntry = { type: 'EXPENSE', category: 'OTHER', description: 'Sapu', amo
 /** A string says why a route has no data of another RT to aim at. */
 const cases: Record<string, (() => Promise<unknown>) | string> = {
   'GET /api/health': 'returns no data',
+  'GET /api/superadmin/rts': async () => expect(await send('chair', 'GET', '/api/superadmin/rts')).toBe(403),
+  'POST /api/superadmin/rts': async () => expect(await send('chair', 'POST', '/api/superadmin/rts', {})).toBe(403),
+  'PATCH /api/superadmin/rts/[id]': async () =>
+    expect(await send('chair', 'PATCH', '/api/superadmin/rts/20000000-0000-4000-8000-000000000001', { isActive: false })).toBe(403),
+  'PATCH /api/superadmin/admins/[id]': async () =>
+    expect(await send('chair', 'PATCH', `/api/superadmin/admins/20000000-0000-4000-8000-00000000000a`, { position: 'OFFICER' })).toBe(403),
+  'POST /api/superadmin/admins/[id]/reset-pin': async () =>
+    expect(await send('chair', 'POST', '/api/superadmin/admins/20000000-0000-4000-8000-00000000000a/reset-pin')).toBe(403),
   'GET /api/cron/bills': 'needs the cron secret and takes no input',
   'POST /api/auth/logout': 'clears the own cookie',
   'POST /api/auth/change-pin': 'changes the own PIN only',

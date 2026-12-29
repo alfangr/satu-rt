@@ -7,11 +7,11 @@ import { fieldErrors, FormError } from '@/components/admin/forms';
 import { PageHeader, Panel } from '@/components/admin/layout-parts';
 import { QrisSettings } from '@/components/admin/qris-settings';
 
-function SettingsForm({ settings }: { settings: AppSettings | null }) {
+function SettingsForm({ settings, name }: { settings: AppSettings | null; name: string }) {
   const toast = useToast();
   const online = useOnline();
   const [form, setForm] = useState({
-    rtName: settings?.rtName ?? '',
+    rtName: name,
     feeAmount: settings ? String(settings.feeAmount) : '',
     dueDay: String(settings?.dueDay ?? 10),
     bankName: settings?.bankName ?? '',
@@ -86,7 +86,7 @@ function SettingsForm({ settings }: { settings: AppSettings | null }) {
 }
 
 export default function SettingsPage() {
-  const { data, failed, reload } = useResource<{ settings: AppSettings | null }>('/admin/settings');
+  const { data, failed, reload } = useResource<{ rtName: string; settings: AppSettings | null }>('/admin/settings');
   return (
     <div className="flex flex-col gap-5">
       <PageHeader title="Pengaturan" />
@@ -94,7 +94,7 @@ export default function SettingsPage() {
       {!data && !failed && <ListSkeleton />}
       {data && (
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
-          <SettingsForm settings={data.settings} />
+          <SettingsForm settings={data.settings} name={data.rtName} />
           {data.settings && (
             <Panel>
               <QrisSettings />

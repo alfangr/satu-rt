@@ -43,6 +43,7 @@ until curl -sf -o /dev/null -H "Authorization: Bearer $SUPABASE_SECRET_KEY" http
 (cd apps/web && ../../node_modules/.bin/tsx scripts/seed.ts)
 sql -c "UPDATE settings SET bank_name = 'Bank Contoh', bank_account = '000111222'"
 sql < e2e/isolation.sql
+export E2E_SUPERADMIN_PIN="$(cd apps/web && NAME=Owner PHONE=081900000001 ../../node_modules/.bin/tsx scripts/create-superadmin.ts | sed -E 's/.*initial PIN ([0-9]{6}).*/\1/')"
 
 (cd apps/web && exec ../../node_modules/.bin/next start -p 3100) & pids="$pids $!"
 until curl -sf -o /dev/null http://localhost:3100/login; do sleep 1; done

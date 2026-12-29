@@ -1,6 +1,6 @@
 'use client';
 
-import { houseSchema, residentSchema, type House, type Resident } from '@satu-rt/shared';
+import { houseSchema, positionLabels, positions, residentSchema, type House, type Position, type Resident, type SessionUser } from '@satu-rt/shared';
 import { api, Button, Dialog, errorMessages, Input, Select, useOnline } from '@satu-rt/ui';
 import { useState, type FormEvent, type ReactNode } from 'react';
 
@@ -90,11 +90,13 @@ export function HouseForm({ house, onClose, onSaved }: { house?: House; onClose:
 }
 
 export function ResidentForm({
+  me,
   houseId,
   resident,
   onClose,
   onSaved,
 }: {
+  me: SessionUser;
   houseId: string;
   resident?: Resident;
   onClose: () => void;
@@ -103,13 +105,19 @@ export function ResidentForm({
   const [name, setName] = useState(resident?.name ?? '');
   const [phone, setPhone] = useState(resident ? `0${resident.phone.slice(2)}` : '');
   const [role, setRole] = useState<string>(resident?.role ?? 'RESIDENT');
+  const [position, setPosition] = useState<string>(resident?.position ?? 'OFFICER');
   const [active, setActive] = useState(String(resident?.isActive ?? true));
   const [errors, setErrors] = useState<Errors>({});
   const [loading, setLoading] = useState(false);
+  // Only the chair manages admins, and nobody changes their own role or status.
+  const self = resident?.id === me.id;
+  const chair = me.position === 'CHAIR';
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    const input = residentSchema.safeParse({ name, phone, role, isActive: active === 'true' });
+    const input = residentSchema.safeParse({
+      name, phone, role, isActive: active === 'true', position: role === 'ADMIN' ? position : undefined,
+    });
     if (!input.success) return setErrors(fieldErrors(input.error.issues));
     setErrors({});
     setLoading(true);
@@ -125,17 +133,29 @@ export function ResidentForm({
     <FormDialog title={resident ? 'Ubah warga' : 'Tambah warga'} onClose={onClose} onSubmit={submit} loading={loading}>
       <Input label="Nama" value={name} error={errors.name} onChange={(e) => setName(e.target.value)} />
       <Input label="Nomor HP" type="tel" inputMode="tel" value={phone} error={errors.phone} onChange={(e) => setPhone(e.target.value)} />
-      <Select
-        label="Peran"
-        value={role}
-        options={[
-          { value: 'RESIDENT', label: 'Warga' },
-          { value: 'ADMIN', label: 'Pengurus' },
-        ]}
-        hint="Pengurus bisa mengelola data dan memverifikasi pembayaran."
-        onChange={setRole}
-      />
-      {resident && (
+      {chair && !self && (
+        <Select
+          label="Peran"
+          value={role}
+          options={[
+            { value: 'RESIDENT', label: 'Warga' },
+            { value: 'ADMIN', label: 'Pengurus' },
+          ]}
+          hint="Pengurus bisa mengelola data dan memverifikasi pembayaran."
+          onChange={setRole}
+        />
+      )}
+      {chair && !self && role === 'ADMIN' && (
+        <Select
+          label="Jabatan"
+          value={position}
+          options={positions.map((value) => ({ value, label: positionLabels[value as Position] }))}
+          hint={position === 'CHAIR' ? 'Setelah disimpan, Anda tidak lagi menjadi Ketua RT.' : undefined}
+          onChange={setPosition}
+        />
+      )}
+      {!chair && !self && <p className="text-muted">Hanya Ketua RT yang bisa mengatur pengurus.</p>}
+      {resident && !self && (
         <Select
           label="Status warga"
           value={active}
@@ -146,5 +166,19 @@ export function ResidentForm({
       )}
       <FormError>{errors.form}</FormError>
     </FormDialog>
+  );
+}
+
+export function InitialPinDialog({ value, onClose }: { value?: { name: string; pin: string }; onClose: () => void }) {
+  return (
+    <Dialog open={value !== undefined} onClose={onClose} title="PIN awal">
+      {value && (
+        <>
+          <p>Sampaikan PIN ini kepada {value.name}. PIN hanya ditampilkan sekali.</p>
+          <p data-testid="initial-pin" className="text-3xl font-bold tracking-[0.3em] tabular-nums">{value.pin}</p>
+          <Button onClick={onClose}>Sudah dicatat</Button>
+        </>
+      )}
+    </Dialog>
   );
 }

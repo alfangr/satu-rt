@@ -56,6 +56,15 @@ describe('API access', () => {
     for (const route of admin) expect((await call(route, await session())).status, name(route)).toBe(403);
   });
 
+  it('keeps superadmin routes to the superadmin', async () => {
+    const owner = routes.filter((route) => route.path.startsWith('/api/superadmin/'));
+    expect(owner).toHaveLength(5);
+    for (const role of ['RESIDENT', 'ADMIN'] as const) {
+      mocks.user!.role = role;
+      for (const route of owner) expect((await call(route, await session())).status, `${role} ${name(route)}`).toBe(403);
+    }
+  });
+
   it('lets only the own profile and PIN change through before the first PIN change', async () => {
     mocks.user!.mustChangePin = true;
     const passed = [];
@@ -69,7 +78,8 @@ describe('API access', () => {
   it('keeps the superadmin away from RT data', async () => {
     Object.assign(mocks.user!, { role: 'SUPERADMIN', rtId: null, houseId: null });
     const passed = [];
-    for (const route of routes.filter((item) => !open.includes(name(item)) && item.path !== '/api/cron/bills')) {
+    for (const route of routes.filter((item) => !open.includes(name(item)) && item.path !== '/api/cron/bills'
+      && !item.path.startsWith('/api/superadmin/'))) {
       const response = await call(route, await session());
       if (response.status !== 403) passed.push(name(route));
     }
