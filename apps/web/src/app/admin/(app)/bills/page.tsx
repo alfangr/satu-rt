@@ -49,11 +49,11 @@ function ByMonth() {
   return (
     <>
       <div className="grid gap-3 sm:grid-cols-2">
-        <Select label="Bulan" value={period} options={periodOptions()} onChange={(e) => setPeriod(e.target.value)} />
+        <Select label="Bulan" value={period} options={periodOptions()} onChange={setPeriod} />
         <Select
           label="Status"
           value={status}
-          onChange={(e) => setStatus(e.target.value)}
+          onChange={setStatus}
           options={[
             { value: '', label: 'Semua' },
             { value: 'UNPAID', label: 'Belum dibayar' },
@@ -102,7 +102,7 @@ function Book() {
             label="Tahun"
             value={year}
             options={Array.from({ length: 6 }, (_, index) => String(thisYear + 1 - index)).map((value) => ({ value, label: value }))}
-            onChange={(event) => setYear(event.target.value)}
+            onChange={setYear}
           />
         </div>
         <Legend />

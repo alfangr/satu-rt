@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { Button, ConfirmDialog, ErrorState, Input, Money, PinInput, StatusBadge } from './index';
 import { MonthPicker } from './month-picker';
+import { Select } from './select';
 
 describe('Button', () => {
   it('cannot be clicked while loading, preventing double submits', async () => {
@@ -95,5 +96,39 @@ describe('MonthPicker', () => {
     expect(onChange).toHaveBeenLastCalledWith(0);
     fireEvent.click(screen.getByRole('button', { name: 'Tampilkan bulan lainnya' }));
     expect(screen.getAllByRole('checkbox')).toHaveLength(8);
+  });
+});
+
+describe('Select', () => {
+  const houses = [
+    { value: 'a1', label: 'Blok A No. 1' },
+    { value: 'a2', label: 'Blok A No. 2' },
+    { value: 'b1', label: 'Blok B No. 1' },
+  ];
+  const setup = () => {
+    const onChange = vi.fn();
+    render(<Select label="Rumah" placeholder="Pilih rumah" value="" options={houses} onChange={onChange} />);
+    return { onChange, open: () => userEvent.click(screen.getByRole('button', { name: 'Rumah Pilih rumah' })) };
+  };
+
+  it('narrows the list while typing and picks with a click', async () => {
+    const { onChange, open } = setup();
+    await open();
+    await userEvent.type(screen.getByRole('combobox', { name: 'Cari rumah' }), 'b 1');
+    expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual(['Blok B No. 1']);
+    await userEvent.click(screen.getByRole('option'));
+    expect(onChange).toHaveBeenCalledWith('b1');
+    expect(screen.queryByRole('listbox')).toBeNull();
+  });
+
+  it('works from the keyboard and says when nothing matches', async () => {
+    const { onChange, open } = setup();
+    await open();
+    const search = screen.getByRole('combobox');
+    await userEvent.type(search, 'zz');
+    expect(screen.getByText('Tidak ada hasil.')).toBeDefined();
+    await userEvent.clear(search);
+    await userEvent.type(search, '{ArrowDown}{Enter}');
+    expect(onChange).toHaveBeenCalledWith('a2');
   });
 });

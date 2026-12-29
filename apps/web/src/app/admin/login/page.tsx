@@ -2,13 +2,14 @@
 
 import { LoginForm } from '@satu-rt/ui';
 import { useRouter } from 'next/navigation';
-import { AuthFrame } from '@/components/admin/auth-frame';
 
 export default function LoginPage() {
   const router = useRouter();
   return (
-    <AuthFrame>
-      <LoginForm title="SatuRT Pengurus" onSignedIn={(user) => router.replace(user.mustChangePin ? '/admin/change-pin' : '/admin')} />
-    </AuthFrame>
+    <LoginForm
+      title="Masuk sebagai pengurus"
+      description="Periksa bukti bayar, catat uang tunai, dan lihat rumah yang belum membayar."
+      onSignedIn={(user) => router.replace(user.mustChangePin ? '/admin/change-pin' : '/admin')}
+    />
   );
 }

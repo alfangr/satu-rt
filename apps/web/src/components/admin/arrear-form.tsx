@@ -37,15 +37,15 @@ function Fields({ houses, fee, onSaved }: { houses: House[]; fee: number | undef
     <form onSubmit={submit} noValidate className="flex flex-col gap-4">
       <Select
         label="Rumah"
+          placeholder="Pilih rumah"
         value={houseId}
         error={errors.houseId}
         options={[
-          { value: '', label: 'Pilih rumah' },
           ...houses.map((house) => ({ value: house.id, label: houseLabel(house) })),
         ]}
-        onChange={(event) => setHouseId(event.target.value)}
+        onChange={setHouseId}
       />
-      <Select label="Bulan tagihan" value={period} options={periodOptions()} onChange={(e) => setPeriod(e.target.value)} />
+      <Select label="Bulan tagihan" value={period} options={periodOptions()} onChange={setPeriod} />
       <Input
         label="Nominal (Rp)"
         inputMode="numeric"

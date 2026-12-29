@@ -20,7 +20,7 @@ export default function CashPage() {
           <Money amount={data.balance} className="text-3xl font-bold" />
         </p>
       )}
-      <Select label="Bulan" value={month} options={cashMonthOptions()} onChange={(e) => setMonth(e.target.value)} />
+      <Select label="Bulan" value={month} options={cashMonthOptions()} onChange={setMonth} />
       {data && (
         <>
           <dl className="grid grid-cols-[1fr_auto] gap-x-3">

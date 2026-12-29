@@ -1,14 +1,14 @@
 'use client';
 
 import { currentPeriod, formatPeriod, type AdminBill, type CashMonth, type House } from '@satu-rt/shared';
-import { Button, buttonClass, EmptyState, ErrorState, List, ListItem, Money, Skeleton, useResource, useToast } from '@satu-rt/ui';
+import { Button, buttonClass, EmptyState, ErrorState, List, ListItem, Money, Scenery, Skeleton, useResource, useToast } from '@satu-rt/ui';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { groupByHouse, houseLabel } from '@/components/admin/arrears';
 import { CashForm } from '@/components/admin/cash-form';
 import { HouseMap } from '@/components/admin/house-map';
-import { Legend, PageHeader, Panel } from '@/components/admin/layout-parts';
+import { Legend, Panel } from '@/components/admin/layout-parts';
 import { MonthSummary } from '@/components/admin/month-summary';
 import { PaymentQueue } from '@/components/admin/payment-queue';
 
@@ -34,11 +34,16 @@ export default function OverviewPage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <PageHeader
-        title="Ringkasan"
-        description={formatPeriod(period)}
-        actions={<Button onClick={() => setCash(true)}>Catat tunai</Button>}
-      />
+      <header className="relative flex min-h-56 items-start overflow-hidden rounded-card bg-sky p-3 lg:p-5">
+        <Scenery className="absolute inset-0 size-full" />
+        <div className="relative flex w-full flex-wrap items-center justify-between gap-3 rounded-sheet bg-surface px-4 py-3 sm:w-auto sm:min-w-96">
+          <div>
+            <h1 className="text-2xl font-bold">Ringkasan</h1>
+            <p className="text-muted">{formatPeriod(period)}</p>
+          </div>
+          <Button onClick={() => setCash(true)}>Catat tunai</Button>
+        </div>
+      </header>
       <div className="grid items-start gap-5 xl:grid-cols-[1fr_22rem]">
         <Panel title="Menunggu verifikasi">
           <PaymentQueue onProcessed={reload} />

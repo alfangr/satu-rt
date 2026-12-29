@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   title: 'SatuRT Pengurus',
   appleWebApp: { capable: true, title: 'SatuRT' },
 };
-export const viewport: Viewport = { themeColor: '#14503a' };
+export const viewport: Viewport = { themeColor: '#1f5e55' };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

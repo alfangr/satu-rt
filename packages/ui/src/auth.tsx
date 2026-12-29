@@ -3,8 +3,10 @@
 import { InstallGuide } from './pwa';
 import { changePinSchema, loginSchema, type ErrorCode, type Role, type SessionUser } from '@satu-rt/shared';
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { Brand } from './brand';
 import { Button } from './button';
 import { Input, PinInput } from './field';
+import { Scenery } from './scenery';
 import { ErrorState, ListSkeleton, OfflineNotice, useOnline } from './states';
 
 type ApiResult<T> = { data: T; code?: never } | { data?: never; code: ErrorCode | 'NETWORK' };
@@ -52,22 +54,42 @@ export const errorMessages: Record<ErrorCode | 'NETWORK', string> = {
   NETWORK: 'Tidak bisa terhubung. Periksa internet, lalu coba lagi.',
 };
 
+/** Sign-in screens: the picture above the card on phones, behind it on wider screens. */
 function FormShell({ title, description, children }: { title: string; description: string; children: ReactNode }) {
+  const [rtName, setRtName] = useState<string>();
+  useEffect(() => {
+    void api<{ name: string | null }>('/rt').then((result) => setRtName(result.data?.name ?? undefined));
+  }, []);
   return (
     <>
       <OfflineNotice />
-      <main className="mx-auto flex min-h-dvh w-full max-w-[430px] flex-col gap-6 px-4 py-10">
-        <div>
-          <h1 className="text-2xl font-bold">{title}</h1>
-          <p className="text-muted">{description}</p>
+      <main className="relative isolate flex min-h-dvh flex-col items-center overflow-hidden bg-sky sm:justify-center sm:px-4 sm:py-10">
+        <Scenery className="h-52 w-full shrink-0 sm:absolute sm:inset-x-0 sm:bottom-0 sm:-z-10 sm:h-[75dvh]" />
+        <div className="relative -mt-6 flex w-full flex-1 flex-col gap-5 rounded-t-card bg-surface px-5 py-6 sm:mt-0 sm:max-w-[440px] sm:flex-none sm:rounded-card sm:p-8 sm:shadow-layer">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <Brand />
+            {rtName && <span className="rounded-full bg-primary px-3 py-1 font-semibold text-surface">{rtName}</span>}
+          </div>
+          <div>
+            <h1 className="text-2xl font-bold text-balance">{title}</h1>
+            <p className="text-muted">{description}</p>
+          </div>
+          {children}
         </div>
-        {children}
       </main>
     </>
   );
 }
 
-export function LoginForm({ title, onSignedIn }: { title: string; onSignedIn: (user: SessionUser) => void }) {
+export function LoginForm({
+  title,
+  description,
+  onSignedIn,
+}: {
+  title: string;
+  description: string;
+  onSignedIn: (user: SessionUser) => void;
+}) {
   const [phone, setPhone] = useState('');
   const [pin, setPin] = useState('');
   const [errors, setErrors] = useState<{ phone?: string; pin?: string; form?: string }>({});
@@ -91,7 +113,7 @@ export function LoginForm({ title, onSignedIn }: { title: string; onSignedIn: (u
   }
 
   return (
-    <FormShell title={title} description="Masuk dengan nomor HP dan PIN.">
+    <FormShell title={title} description={description}>
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
         <Input
           label="Nomor HP"

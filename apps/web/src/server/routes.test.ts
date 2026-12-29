@@ -22,7 +22,7 @@ const routes = Object.entries(modules).flatMap(([file, module]) =>
 );
 
 /** Routes reachable without a session. Anything else must refuse. */
-const open = ['GET /api/health', 'POST /api/auth/login', 'POST /api/auth/logout'];
+const open = ['GET /api/health', 'GET /api/rt', 'POST /api/auth/login', 'POST /api/auth/logout'];
 const name = (route: { method: string; path: string }) => `${route.method} ${route.path}`;
 
 const call = async (route: (typeof routes)[number], cookie = '') =>

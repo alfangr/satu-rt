@@ -4,7 +4,7 @@ import { chromium } from 'playwright';
 // A house with a tick: dues of a home, settled.
 const mark = (color) => `<path d="M128 250 256 140l128 110M160 232v140h192V232M208 306l36 36 66-72"
   fill="none" stroke="${color}" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>`;
-const [background, color] = ['#14503a', '#ffffff'];
+const [background, color] = ['#1f5e55', '#ffffff'];
 
 const browser = await chromium.launch();
 const page = await browser.newPage();

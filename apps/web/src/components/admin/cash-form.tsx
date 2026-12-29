@@ -75,12 +75,12 @@ export function CashForm({
       {houses.data && (
         <Select
           label="Rumah"
+          placeholder="Pilih rumah"
           value={houseId}
           options={[
-            { value: '', label: 'Pilih rumah' },
             ...houses.data.map((house) => ({ value: house.id, label: houseLabel(house) })),
           ]}
-          onChange={(event) => setHouseId(event.target.value)}
+          onChange={setHouseId}
         />
       )}
       {houseId && <Months key={houseId} houseId={houseId} onSaved={onSaved} />}

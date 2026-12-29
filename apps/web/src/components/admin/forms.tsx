@@ -81,7 +81,7 @@ export function HouseForm({ house, onClose, onSaved }: { house?: House; onClose:
           value={active}
           options={activeOptions}
           hint="Rumah nonaktif tidak mendapat tagihan baru."
-          onChange={(e) => setActive(e.target.value)}
+          onChange={setActive}
         />
       )}
       <FormError>{errors.form}</FormError>
@@ -133,7 +133,7 @@ export function ResidentForm({
           { value: 'ADMIN', label: 'Pengurus' },
         ]}
         hint="Pengurus bisa mengelola data dan memverifikasi pembayaran."
-        onChange={(e) => setRole(e.target.value)}
+        onChange={setRole}
       />
       {resident && (
         <Select
@@ -141,7 +141,7 @@ export function ResidentForm({
           value={active}
           options={activeOptions}
           hint="Warga nonaktif tidak bisa masuk."
-          onChange={(e) => setActive(e.target.value)}
+          onChange={setActive}
         />
       )}
       <FormError>{errors.form}</FormError>

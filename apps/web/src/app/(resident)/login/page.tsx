@@ -6,6 +6,9 @@ import { useRouter } from 'next/navigation';
 export default function LoginPage() {
   const router = useRouter();
   return (
-    <LoginForm title="SatuRT" onSignedIn={(user) => router.replace(user.mustChangePin ? '/change-pin' : '/')} />
+    <LoginForm
+      title="Masuk ke SatuRT"
+      description="Iuran, kas, dan kuitansi RT dalam satu tempat."
+      onSignedIn={(user) => router.replace(user.mustChangePin ? '/change-pin' : '/')} />
   );
 }

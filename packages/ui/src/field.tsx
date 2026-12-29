@@ -11,7 +11,7 @@ export type InputProps = InputHTMLAttributes<HTMLInputElement> & {
 };
 
 const inputClass =
-  'min-h-12 w-full rounded-control border bg-surface px-3 text-base focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-50';
+  'min-h-12 w-full rounded-control border bg-field px-4 text-base focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-50';
 
 export function Input({ label, hint, error, className, id, ...props }: InputProps) {
   const generatedId = useId();

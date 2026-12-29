@@ -78,7 +78,7 @@ export function CashEntryForm({ type, onClose, onSaved }: { type: LedgerType; on
     <Dialog open onClose={onClose} title={form.title}>
       <form onSubmit={submit} noValidate onChange={() => setConfirming(false)} className="flex flex-col gap-4">
         {type !== 'OPENING' && (
-          <Select label="Kategori" value={category} options={options} error={errors.category} onChange={(e) => setCategory(e.target.value)} />
+          <Select label="Kategori" value={category} options={options} error={errors.category} onChange={setCategory} />
         )}
         <Input label="Keterangan" value={description} maxLength={120} error={errors.description} onChange={(e) => setDescription(e.target.value)} />
         <Input

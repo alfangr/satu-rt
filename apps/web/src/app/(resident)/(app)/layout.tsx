@@ -37,7 +37,9 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                   pathname === href ? 'font-bold text-primary' : 'text-muted',
                 )}
               >
-                <Icon aria-hidden className="size-6" />
+                <span className={clsx('rounded-full px-4 py-0.5', pathname === href && 'bg-sky')}>
+                  <Icon aria-hidden className="size-6" />
+                </span>
                 {label}
               </Link>
             ))}

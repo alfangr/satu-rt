@@ -127,7 +127,7 @@ export default function CashPage() {
         </p>
       )}
       <div className="max-w-xs">
-        <Select label="Bulan" value={month} options={cashMonthOptions()} onChange={(e) => setMonth(e.target.value)} />
+        <Select label="Bulan" value={month} options={cashMonthOptions()} onChange={setMonth} />
       </div>
       {data && (
         <Panel>

@@ -22,7 +22,7 @@ export function buttonClass({
   block = false,
 }: Pick<ButtonProps, 'variant' | 'size' | 'block'> = {}) {
   return clsx(
-    'inline-flex cursor-pointer items-center justify-center gap-2 rounded-control px-4 font-semibold',
+    'inline-flex cursor-pointer items-center justify-center gap-2 rounded-full px-5 font-semibold',
     'transition-transform duration-100 ease-out active:scale-[0.98] motion-reduce:transform-none',
     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
     'disabled:cursor-not-allowed disabled:opacity-50',
