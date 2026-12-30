@@ -9,6 +9,8 @@ import { CashRepository } from './cash/cash.repository';
 import { CashService } from './cash/cash.service';
 import { PaymentsRepository } from './payments/payments.repository';
 import { PaymentsService } from './payments/payments.service';
+import { ActivityRepository } from './activity/activity.repository';
+import { ActivityService } from './activity/activity.service';
 import { ReceiptsRepository, ReceiptsService } from './receipts/receipts.service';
 import { StorageService } from './storage.service';
 import { SuperadminRepository } from './superadmin/superadmin.repository';
@@ -34,6 +36,7 @@ function create() {
     paymentsRepository,
     payments: new PaymentsService(paymentsRepository, storage),
     cash: new CashService(new CashRepository(supabase), storage),
+    activity: new ActivityService(new ActivityRepository(supabase)),
     receipts: new ReceiptsService(new ReceiptsRepository(supabase)),
   };
 }

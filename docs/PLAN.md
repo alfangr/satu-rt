@@ -171,7 +171,7 @@ On phones the menu button at the top left opens a drawer from the left, and tabl
 - There is a single opening balance entry, corrected with a reversal entry.
 - A reversal entry has the same type as the original and a negative amount, dated the day it is made.
 - Receipt numbers look like `RCP-202612-0001` and restart each month. A voided receipt stays readable, marked as cancelled. Every receipt prints a QR code to the public page `/verify/{payment id}`, which shows the stored number, date, house, months, total and whether it is cancelled, without names.
-- Admins may delete an unpaid bill of a past month (approved 2026-12-29). The deletion is kept in the audit log.
+- Admins may delete an unpaid bill of a past month (approved 2026-12-29). The deletion is kept in the audit log. Admins read the audit log of their own RT on the Aktivitas page (`/admin/activity`); it is read only.
 
 ## 6. Multi-RT (approved 2026-12-29)
 

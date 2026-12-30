@@ -217,6 +217,20 @@ test('an admin imports residents from the template', async ({ request }) => {
   expect(login.status()).toBe(200);
 });
 
+test('an admin reads who did what', async () => {
+  const page = pages.admin!;
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(`${admin}/activity`);
+  const log = page.getByRole('main');
+  await expect(log.getByText('menyetujui pembayaran').first()).toBeVisible();
+  await expect(log.getByText('menolak pembayaran')).toBeVisible();
+  await expect(log.getByText('Alasan: Foto buram')).toBeVisible();
+  await expect(log.getByText('menambah 3 tagihan')).toBeVisible();
+  await expect(log.getByText(/Blok A No. 2, November 2026/).first()).toBeVisible();
+  await page.screenshot({ path: 'test-results/shots/activity.png', fullPage: true });
+  expect(await status(pages.resident!, '/api/admin/activity')).toBe(403);
+});
+
 test('an admin moves between the dashboard and the resident view', async () => {
   const page = pages.admin!;
   await page.setViewportSize({ width: 1280, height: 800 });

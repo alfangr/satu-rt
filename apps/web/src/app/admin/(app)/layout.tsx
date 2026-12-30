@@ -3,7 +3,7 @@
 import type { AdminPayment, SessionUser } from '@satu-rt/shared';
 import { Brand, api, ConfirmDialog, Drawer, SessionGate, useResource, useToast } from '@satu-rt/ui';
 import { clsx } from 'clsx';
-import { BadgeCheck, BookOpen, House, LogOut, Menu, Settings, Smartphone, Users, Wallet } from 'lucide-react';
+import { BadgeCheck, BookOpen, History, House, LogOut, Menu, Settings, Smartphone, Users, Wallet } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
@@ -19,6 +19,7 @@ const groups = [
   ],
   [
       { href: '/admin/residents', label: 'Warga', Icon: Users },
+      { href: '/admin/activity', label: 'Aktivitas', Icon: History },
       { href: '/admin/settings', label: 'Pengaturan', Icon: Settings },
   ],
 ];

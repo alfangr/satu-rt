@@ -130,6 +130,7 @@ const cases: Record<string, (() => Promise<unknown>) | string> = {
     const path = await upload('resident', '/api/payments/upload-url', 'image/png');
     expect(path.startsWith(`10000000-0000-4000-8000-000000000001/${xHouse}/`)).toBe(true);
   },
+  'GET /api/admin/activity': async () => none(await get('chair', '/api/admin/activity')),
   'GET /api/admin/bills': async () => {
     none(await get('chair', '/api/admin/bills?year=2020'));
     none(await get('chair', `/api/admin/bills?period=${month}`));
