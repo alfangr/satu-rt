@@ -38,7 +38,6 @@ export default function HomePage() {
           <ListSkeleton rows={2} />
         </>
       )}
-      {data && user.house && <RejectionNotice />}
       {data && due.length > 0 && (
         <section className="relative -mt-12 flex flex-col gap-1 rounded-card bg-surface p-5 shadow-layer">
           <p className="text-muted">Harus dibayar</p>
@@ -63,6 +62,7 @@ export default function HomePage() {
           )}
         </>
       )}
+      {data && user.house && <RejectionNotice />}
       {open.length > 0 && (
         <List label="Tagihan berjalan">
           {open.map((bill) => (

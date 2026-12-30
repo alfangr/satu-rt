@@ -82,6 +82,38 @@ test('a receipt is for its own house only, and residents cannot write', async ()
   expect(await status(page, '/api/admin/cash', 'POST')).toBe(403);
 });
 
+test('a rejected payment stays in the resident history', async () => {
+  const page = pages.neighbour!;
+  await page.goto(`${resident}/`);
+  await page.getByRole('link', { name: /Bayar/ }).click();
+  await page.locator('input[type=file]').setInputFiles(photo);
+  await page.getByRole('button', { name: 'Kirim bukti' }).click();
+  await dialog(page).getByRole('button', { name: 'Kirim' }).click();
+  await expect(page.getByText('Bukti terkirim')).toBeVisible();
+
+  await pages.admin!.evaluate(async () => {
+    const [{ id }] = await (await fetch('/api/admin/payments')).json();
+    await fetch(`/api/admin/payments/${id}/reject`, {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ reason: 'Foto buram' }),
+    });
+  });
+
+  await page.goto(`${resident}/`);
+  await expect(page.getByRole('list', { name: 'Tagihan berjalan' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Bukti bayar ditolak/ })).toBeVisible();
+  await page.screenshot({ path: 'test-results/shots/rejected-home.png', fullPage: true });
+  await page.getByRole('link', { name: /Bukti bayar ditolak/ }).click();
+  await page.waitForURL(`${resident}/bills?tab=history`);
+  const history = page.getByRole('list', { name: 'Riwayat pembayaran' });
+  await expect(history.getByText('Ditolak')).toBeVisible();
+  await expect(history.getByText('Alasan: Foto buram')).toBeVisible();
+  await expect(history.getByRole('link', { name: 'Lihat kuitansi' })).toHaveCount(0);
+  await expect(history.getByRole('link', { name: 'Unggah ulang' })).toBeVisible();
+  await page.screenshot({ path: 'test-results/shots/payment-history.png', fullPage: true });
+  await page.getByRole('button', { name: 'Tagihan', exact: true }).click();
+  await expect(history).toHaveCount(0);
+});
+
 test('a resident cannot use the admin app', async ({ browser }) => {
   const page = await (await browser.newContext()).newPage();
   await page.goto(`${admin}/login`);

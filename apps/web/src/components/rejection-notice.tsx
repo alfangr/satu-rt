@@ -1,23 +1,25 @@
 'use client';
 
-import { type PaymentSummary, billTitle } from '@satu-rt/shared';
-import { buttonClass, useResource } from '@satu-rt/ui';
+import { type PaymentSummary } from '@satu-rt/shared';
+import { useResource } from '@satu-rt/ui';
+import { ChevronRight, CircleX } from 'lucide-react';
 import Link from 'next/link';
 
-/** Shown while the latest payment is rejected. */
+/** Shown while the latest payment is rejected. The reason and the way to retry are in the history. */
 export function RejectionNotice() {
   const { data } = useResource<{ payments: PaymentSummary[] }>('/payments');
-  const latest = data?.payments[0];
-  if (latest?.status !== 'REJECTED') return null;
+  if (data?.payments[0]?.status !== 'REJECTED') return null;
   return (
-    <div className="flex flex-col items-start gap-2 rounded-control bg-overdue-bg p-3">
-      <p className="font-bold text-overdue">Bukti bayar ditolak</p>
-      <p>
-        {latest.months.map(billTitle).join(', ')}. Alasan: {latest.rejectReason}
-      </p>
-      <Link href="/pay" className={buttonClass({ variant: 'secondary' })}>
-        Unggah ulang
-      </Link>
-    </div>
+    <Link
+      href="/bills?tab=history"
+      className="flex min-h-16 items-center gap-3 rounded-sheet bg-overdue-bg px-4 py-3 focus-visible:outline-2 focus-visible:outline-primary"
+    >
+      <CircleX aria-hidden className="size-6 shrink-0 text-overdue" />
+      <span className="flex-1">
+        <span className="block font-bold text-overdue">Bukti bayar ditolak</span>
+        <span className="block">Lihat alasannya</span>
+      </span>
+      <ChevronRight aria-hidden className="size-5 shrink-0 text-overdue" />
+    </Link>
   );
 }
