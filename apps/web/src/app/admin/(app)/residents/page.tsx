@@ -5,6 +5,7 @@ import { Button, EmptyState, ErrorState, Input, List, ListItem, ListSkeleton, St
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { HouseForm } from '@/components/admin/forms';
+import { ImportResidents } from '@/components/admin/import-residents';
 import { PageHeader, Panel } from '@/components/admin/layout-parts';
 import { byBlock, houseState } from '@/components/admin/status';
 
@@ -20,6 +21,7 @@ export default function ResidentsPage() {
   const month = useResource<AdminBill[]>(`/admin/bills?period=${currentPeriod()}`);
   const [search, setSearch] = useState('');
   const [adding, setAdding] = useState(false);
+  const [importing, setImporting] = useState(false);
 
   const query = search.trim().toLowerCase();
   const visible = houses?.filter((house) => `${houseName(house)} ${residentNames(house)}`.toLowerCase().includes(query)) ?? [];
@@ -37,7 +39,14 @@ export default function ResidentsPage() {
       <PageHeader
         title="Warga"
         description={houses ? `${houses.length} rumah, ${people} warga aktif` : undefined}
-        actions={<Button onClick={() => setAdding(true)}>Tambah rumah</Button>}
+        actions={
+          <>
+            <Button variant="secondary" onClick={() => setImporting(true)}>
+              Impor Excel
+            </Button>
+            <Button onClick={() => setAdding(true)}>Tambah rumah</Button>
+          </>
+        }
       />
 
       {failed && <ErrorState onRetry={reload} />}
@@ -72,6 +81,7 @@ export default function ResidentsPage() {
         </>
       )}
 
+      {importing && <ImportResidents onClose={() => setImporting(false)} onImported={() => void reload()} />}
       {adding && (
         <HouseForm
           onClose={() => setAdding(false)}

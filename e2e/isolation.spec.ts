@@ -167,6 +167,12 @@ const cases: Record<string, (() => Promise<unknown>) | string> = {
     expect(await get('chair', `/api/admin/houses/${y.house}/payments`)).toEqual({ payments: [] }),
   'POST /api/admin/houses/[id]/residents': async () =>
     expect(await send('chair', 'POST', `/api/admin/houses/${y.house}/residents`, resident)).toBe(404),
+  // A number that belongs to RT Y is left alone, and the block and number of RT Y stay in RT X.
+  'POST /api/admin/residents/import': async () => {
+    const rows = [{ block: 'B', number: '2', name: 'Intruder', phone: '6281400000003' }];
+    const response = await as.chair.post('/api/admin/residents/import', { data: { rows } });
+    expect(await response.json()).toMatchObject({ added: [], skipped: [{ phone: '6281400000003' }] });
+  },
   'PATCH /api/admin/residents/[id]': async () =>
     expect(await send('chair', 'PATCH', `/api/admin/residents/${y.resident}`, { ...resident, isActive: false })).toBe(404),
   'POST /api/admin/residents/[id]/reset-pin': async () => {

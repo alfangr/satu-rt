@@ -1,4 +1,6 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
+import { readSheet } from 'read-excel-file/node';
+import writeXlsxFile from 'write-excel-file/node';
 
 const resident = 'http://localhost:3100';
 const admin = `${resident}/admin`;
@@ -124,6 +126,40 @@ test('an admin charges every house extra, on top of the paid month', async () =>
   await resident_.screenshot({ path: 'test-results/shots/extra-dues-resident.png', fullPage: true });
   await resident_.getByRole('link', { name: 'Bayar iuran' }).click();
   await expect(resident_.getByRole('checkbox', { name: /Tambahan/ })).toBeChecked();
+});
+
+test('an admin imports residents from the template', async ({ request }) => {
+  const page = pages.admin!;
+  await page.goto(`${admin}/residents`);
+  await page.getByRole('button', { name: 'Impor Excel' }).click();
+  const downloaded = page.waitForEvent('download');
+  await dialog(page).getByRole('button', { name: 'Unduh template' }).click();
+  const template = await downloaded;
+  expect(template.suggestedFilename()).toBe('template-warga.xlsx');
+  const examples = await readSheet(await template.path());
+  expect(examples).toHaveLength(4);
+
+  // Fill the sheet the way a person would, with a number cell that lost its leading zero.
+  const rows = [['Blok', 'Nomor', 'Nama', 'Nomor HP'], ['C', '1', 'Warga Impor', 81377777771], ['C', '1', 'Sudah Ada', '081200000002'], ...examples.slice(1).map((row) => row.map(String))];
+  const data = rows.map((row) => row.map((value) => ({ value, type: typeof value === 'number' ? Number : String })));
+  const buffer = await writeXlsxFile(data).toBuffer();
+  await dialog(page).getByLabel('File Excel').setInputFiles({ name: 'warga.xlsx', mimeType: 'application/octet-stream', buffer });
+  await dialog(page).getByRole('button', { name: 'Impor 2 warga' }).click();
+  await expect(dialog(page).getByText('1 warga ditambahkan, 1 dilewati')).toBeVisible();
+  await expect(dialog(page).getByRole('button', { name: 'Selesai' })).toBeDisabled();
+
+  await dialog(page).getByRole('button', { name: 'Tutup' }).click();
+  await expect(dialog(page).getByRole('alert')).toHaveText('Unduh daftar PIN dulu sebelum menutup.');
+  const pins = page.waitForEvent('download');
+  await dialog(page).getByRole('button', { name: 'Unduh daftar PIN' }).click();
+  const sheet = await readSheet(await (await pins).path());
+  expect(sheet[1]!.slice(0, 4)).toEqual(['C', '1', 'Warga Impor', '081377777771']);
+  await dialog(page).screenshot({ path: 'test-results/shots/import-done.png' });
+  await dialog(page).getByRole('button', { name: 'Selesai' }).click();
+
+  // The downloaded PIN signs the new resident in.
+  const login = await request.post(`${resident}/api/auth/login`, { data: { phone: '081377777771', pin: sheet[1]![4] } });
+  expect(login.status()).toBe(200);
 });
 
 test('an admin moves between the dashboard and the resident view', async () => {

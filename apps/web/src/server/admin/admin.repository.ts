@@ -1,4 +1,4 @@
-import type { AppSettings, House, HouseInput, Position, Resident, ResidentInput, Role, SettingsInput } from '@satu-rt/shared';
+import type { AppSettings, House, HouseInput, ImportRow, Position, Resident, ResidentInput, Role, SettingsInput } from '@satu-rt/shared';
 import { unwrap } from '../database.error';
 import { Supabase } from '../supabase';
 
@@ -69,6 +69,11 @@ export class AdminRepository {
         p_position: (input.position ?? null) as Position,
       }),
     ) as string;
+  }
+
+  /** Returns the phone numbers that were added. */
+  async importResidents(actorId: string, rows: (ImportRow & { pinHash: string })[]): Promise<string[]> {
+    return unwrap(await this.supabase.db.rpc('admin_import_residents', { p_actor: actorId, p_rows: rows })) as string[];
   }
 
   async resetPin(actorId: string, id: string, pinHash: string): Promise<void> {

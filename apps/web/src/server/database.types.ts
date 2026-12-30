@@ -317,6 +317,9 @@ isOneToOne: false
 "admin_delete_bill":
 { Args: { "p_actor": string,"p_bill_id": string,"p_current": string }; Returns: undefined
                            },
+"admin_import_residents":
+{ Args: { "p_actor": string,"p_rows": Json }; Returns: (string)[]
+                           },
 "admin_reset_pin":
 { Args: { "p_actor": string,"p_id": string,"p_pin_hash": string }; Returns: undefined
                            },

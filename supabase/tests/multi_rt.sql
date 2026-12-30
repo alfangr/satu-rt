@@ -142,4 +142,14 @@ SELECT superadmin_set_rt_active('00000000-0000-0000-0000-00000000005a', :'rt_b',
 SELECT pg_temp.denied('SELECT approve_payment({chair_b}, {pending_b}, ''2026-12-29'')', 'FORBIDDEN');
 SELECT pg_temp.expect(generate_bills('2027-01-01') = 1, 'a switched off RT is not billed');
 
+-- ---------- Import ----------
+SELECT pg_temp.expect(admin_import_residents(:'chair_a', '[
+  {"block": "Z", "number": "1", "name": "Import One", "phone": "628000000501", "pinHash": "x"},
+  {"block": "Z", "number": "1", "name": "Import Two", "phone": "628000000502", "pinHash": "x"},
+  {"block": "Z", "number": "2", "name": "Taken", "phone": "628000000101", "pinHash": "x"}
+]') = ARRAY['628000000501', '628000000502'], 'new numbers are imported');
+SELECT pg_temp.expect((SELECT count(*) = 1 FROM houses WHERE block = 'Z'), 'housemates share a new house, a skipped row makes none');
+SELECT pg_temp.expect((SELECT count(*) = 2 FROM users WHERE phone LIKE '6280000005%' AND role = 'RESIDENT' AND must_change_pin), 'imported as residents');
+SELECT pg_temp.denied('SELECT admin_import_residents({resident_a}, ''[]'')', 'FORBIDDEN');
+
 ROLLBACK;
