@@ -5,6 +5,7 @@ import { AmountInput, api, Button, Dialog, errorMessages, ErrorState, ListSkelet
 import { useState, type FormEvent } from 'react';
 import { fieldErrors, FormError } from './forms';
 import { HousePicker } from './house-picker';
+import { MonthsPicker } from './months-picker';
 
 /** The last five years, newest first. */
 export const periodOptions = () =>
@@ -21,7 +22,7 @@ const kindOptions = [
 function Fields({ houses, fee, onSaved }: { houses: House[]; fee: number | undefined; onSaved: (message: string) => void }) {
   const [kind, setKind] = useState<BillKind>('DUES');
   const [houseIds, setHouseIds] = useState<string[]>([]);
-  const [period, setPeriod] = useState(addMonths(currentPeriod(), -1));
+  const [periods, setPeriods] = useState([addMonths(currentPeriod(), -1)]);
   const [amount, setAmount] = useState(fee ? String(fee) : '');
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
   const [confirming, setConfirming] = useState(false);
@@ -35,14 +36,14 @@ function Fields({ houses, fee, onSaved }: { houses: House[]; fee: number | undef
     setKind(next);
     setConfirming(false);
     // The usual case for an extra charge: this month, and only the difference.
-    setPeriod(next === 'EXTRA' ? currentPeriod() : addMonths(currentPeriod(), -1));
+    setPeriods([next === 'EXTRA' ? currentPeriod() : addMonths(currentPeriod(), -1)]);
     setAmount(next === 'EXTRA' || !fee ? '' : String(fee));
     if (next === 'EXTRA') setHouseIds((ids) => ids.filter((id) => houses.some((house) => house.id === id && house.isActive)));
   }
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    const input = newBillsSchema.safeParse({ houseIds, kind, period, amount: Number(amount) });
+    const input = newBillsSchema.safeParse({ houseIds, kind, periods, amount: Number(amount) });
     if (!input.success) return setErrors(fieldErrors(input.error.issues));
     setErrors({});
     if (!confirming) return setConfirming(true);
@@ -50,7 +51,7 @@ function Fields({ houses, fee, onSaved }: { houses: House[]; fee: number | undef
     const result = await api<{ added: number; skipped: number }>('/admin/bills', input.data);
     if (result.data) {
       const { added, skipped } = result.data;
-      return onSaved(`Tagihan disimpan untuk ${added} rumah${skipped ? `, ${skipped} dilewati karena sudah ada` : ''}`);
+      return onSaved(`${added} tagihan disimpan${skipped ? `, ${skipped} dilewati karena sudah ada` : ''}`);
     }
     setLoading(false);
     setConfirming(false);
@@ -60,14 +61,14 @@ function Fields({ houses, fee, onSaved }: { houses: House[]; fee: number | undef
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4">
       <Select label="Jenis" value={kind} options={kindOptions} onChange={changeKind} />
-      <Select
-        label="Bulan tagihan"
-        value={period}
-        options={periodOptions()}
-        onChange={(value) => { setPeriod(value); setConfirming(false); }}
+      <MonthsPicker
+        options={periodOptions().map((option) => option.value)}
+        selected={periods}
+        error={errors.periods}
+        onChange={(value) => { setPeriods(value); setConfirming(false); }}
       />
       <AmountInput
-        label="Nominal per rumah (Rp)"
+        label="Nominal per rumah per bulan (Rp)"
         hint={kind === 'EXTRA' ? 'Isi selisihnya saja. Ubah juga iuran di Pengaturan untuk bulan berikutnya.' : undefined}
         value={amount}
         error={errors.amount}
@@ -82,8 +83,8 @@ function Fields({ houses, fee, onSaved }: { houses: House[]; fee: number | undef
       <FormError>{errors.form}</FormError>
       {confirming && (
         <p>
-          {billTitle({ period, kind })}: {houseIds.length} rumah, masing-masing <Money amount={Number(amount)} className="font-bold" />.
-          Sudah benar?
+          {periods.map((period) => billTitle({ period, kind })).join(', ')}. {houseIds.length} rumah, {periods.length} bulan, total{' '}
+          <Money amount={Number(amount) * houseIds.length * periods.length} className="font-bold" />. Sudah benar?
         </p>
       )}
       <Button type="submit" size="lg" block loading={loading} disabled={!online}>

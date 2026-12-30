@@ -135,7 +135,7 @@ const cases: Record<string, (() => Promise<unknown>) | string> = {
     none(await get('chair', `/api/admin/bills?period=${month}`));
   },
   'POST /api/admin/bills': async () =>
-    expect(await send('chair', 'POST', '/api/admin/bills', { houseIds: [xHouse, y.house], kind: 'DUES', period: '2019-01', amount: 1 })).toBe(404),
+    expect(await send('chair', 'POST', '/api/admin/bills', { houseIds: [xHouse, y.house], kind: 'DUES', periods: ['2019-01'], amount: 1 })).toBe(404),
   'GET /api/admin/bills/overdue': async () => none(await get('chair', '/api/admin/bills/overdue')),
   'DELETE /api/admin/bills/[id]': async () =>
     expect(await send('chair', 'DELETE', `/api/admin/bills/${theirs.arrear}`)).toBe(404),

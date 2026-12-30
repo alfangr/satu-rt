@@ -75,12 +75,12 @@ export class BillingRepository {
     );
   }
 
-  async addBills(actorId: string, houseIds: string[], period: string, amount: number, kind: BillKind): Promise<number> {
+  async addBills(actorId: string, houseIds: string[], periods: string[], amount: number, kind: BillKind): Promise<number> {
     return unwrap(
-      await this.supabase.db.rpc('admin_add_bills', {
+      await this.supabase.db.rpc('admin_add_bills_for_months', {
         p_actor: actorId,
         p_house_ids: houseIds,
-        p_period: `${period}-01`,
+        p_periods: periods.map((period) => `${period}-01`),
         p_amount: amount,
         p_kind: kind,
       }),

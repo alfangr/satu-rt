@@ -314,6 +314,9 @@ isOneToOne: false
 "admin_add_bills":
 { Args: { "p_actor": string,"p_amount": number,"p_house_ids": (string)[],"p_kind": Database["public"]['Enums']["BillKind"],"p_period": string }; Returns: number
                            },
+"admin_add_bills_for_months":
+{ Args: { "p_actor": string,"p_amount": number,"p_house_ids": (string)[],"p_kind": Database["public"]['Enums']["BillKind"],"p_periods": (string)[] }; Returns: number
+                           },
 "admin_delete_bill":
 { Args: { "p_actor": string,"p_bill_id": string,"p_current": string }; Returns: undefined
                            },

@@ -8,11 +8,11 @@ export const billKinds = ['DUES', 'EXTRA'] as const;
 /** DUES is the monthly fee. EXTRA is charged on top, for example when the fee goes up after billing. */
 export type BillKind = (typeof billKinds)[number];
 
-/** One bill for each chosen house. */
+/** One bill for each chosen house in each chosen month. */
 export const newBillsSchema = z.object({
   houseIds: z.array(z.uuid()).min(1, 'Pilih rumah').max(1000),
   kind: z.enum(billKinds),
-  period: periodSchema,
+  periods: z.array(periodSchema).min(1, 'Pilih bulan').max(60),
   amount: rupiahSchema.catch(0).pipe(z.number().positive('Isi nominal dalam rupiah')),
 });
 

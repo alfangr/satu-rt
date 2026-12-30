@@ -38,7 +38,7 @@ Everyone stays signed in, and files uploaded earlier remain readable.
 
 ### Later database changes
 
-Run a new migration in the SQL Editor first, then deploy. `20261231000000_admin_own_house.sql` adds the "Rumah saya" card on the settings page. `20270101000000_extra_dues.sql` adds extra dues and bills for many houses at once; deploy right after running it. `20270102000000_import_residents.sql` adds the Excel import of residents. `20270103000000_delete_rt.sql` lets the superadmin delete a switched off RT.
+Run a new migration in the SQL Editor first, then deploy. `20261231000000_admin_own_house.sql` adds the "Rumah saya" card on the settings page. `20270101000000_extra_dues.sql` adds extra dues and bills for many houses at once; deploy right after running it. `20270102000000_import_residents.sql` adds the Excel import of residents. `20270103000000_delete_rt.sql` lets the superadmin delete a switched off RT. `20270104000000_bills_many_months.sql` lets admins add bills for several months at once; the bill form cannot save until it has run.
 
 ## 2. Push to a private GitHub repository
 

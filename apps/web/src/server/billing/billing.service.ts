@@ -26,11 +26,12 @@ export class BillingService {
   }
 
   /** Future months are only billed by the monthly job or by paying in advance. */
-  async addBills(actorId: string, { houseIds, period, amount, kind }: NewBillsInput, now = new Date()) {
-    if (period > currentPeriod(now)) throw new AppError('FUTURE_PERIOD', HttpStatus.BAD_REQUEST);
+  async addBills(actorId: string, { houseIds, periods, amount, kind }: NewBillsInput, now = new Date()) {
+    const months = [...new Set(periods)].sort();
+    if (months.some((month) => month > currentPeriod(now))) throw new AppError('FUTURE_PERIOD', HttpStatus.BAD_REQUEST);
     const chosen = [...new Set(houseIds)];
-    const added = await this.repository.addBills(actorId, chosen, period, amount, kind);
+    const added = await this.repository.addBills(actorId, chosen, months, amount, kind);
     if (added === 0) throw new AppError('DUPLICATE_BILL', HttpStatus.CONFLICT);
-    return { added, skipped: chosen.length - added };
+    return { added, skipped: chosen.length * months.length - added };
   }
 }

@@ -128,6 +128,9 @@ SELECT pg_temp.denied('SELECT admin_add_bills({resident_a}, ARRAY[{house_a}]::uu
 SELECT pg_temp.expect(admin_add_bills(:'chair_a', ARRAY[:'house_a']::uuid[], '2026-03-01', 60000, 'DUES') = 1, 'dues are added');
 SELECT pg_temp.expect(admin_add_bills(:'chair_a', ARRAY[:'house_a']::uuid[], '2026-03-01', 20000, 'EXTRA') = 1, 'extra dues share the month');
 SELECT pg_temp.expect(admin_add_bills(:'chair_a', ARRAY[:'house_a']::uuid[], '2026-03-01', 20000, 'EXTRA') = 0, 'a house is charged once');
+SELECT pg_temp.denied('SELECT admin_add_bills_for_months({chair_a}, ARRAY[{house_b}]::uuid[], ARRAY[''2026-04-01'']::date[], 1, ''DUES'')', 'NOT_FOUND');
+SELECT pg_temp.denied('SELECT admin_add_bills_for_months({resident_a}, ARRAY[{house_a}]::uuid[], ARRAY[''2026-04-01'']::date[], 1, ''DUES'')', 'FORBIDDEN');
+SELECT pg_temp.expect(admin_add_bills_for_months(:'chair_a', ARRAY[:'house_a']::uuid[], '{2026-03-01,2026-04-01,2026-05-01}', 60000, 'DUES') = 2, 'only the missing months are added');
 SELECT pg_temp.expect(
   (SELECT due_date >= (now() AT TIME ZONE 'Asia/Jakarta')::date FROM bills
    WHERE house_id = :'house_a' AND period = '2026-03-01' AND kind = 'EXTRA'), 'an extra charge is not late from the start');
