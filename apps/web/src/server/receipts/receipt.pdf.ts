@@ -47,6 +47,13 @@ export async function renderReceipt(receipt: Receipt): Promise<Uint8Array> {
     y -= 20;
   };
 
+  // The SatuRT mark in the top corner. SVG paths are drawn downwards from the given point.
+  const scale = 0.4;
+  const mark = { x: right - 108 * scale, y: height - 24 + 16 * scale, scale };
+  page.drawSvgPath('M46 22A44 44 0 1 0 82 22V40A28 28 0 1 1 46 40Z', { ...mark, color: rgb(0.122, 0.369, 0.333) });
+  page.drawSvgPath('M56 16H72V96H56Z', { ...mark, color: rgb(0.086, 0.278, 0.251) });
+  page.drawSvgPath('M48 26L64 16V30L48 38Z', { ...mark, color: rgb(0.827, 0.906, 0.89) });
+
   write('Kuitansi iuran', left, 18, bold);
   y -= 20;
   write(receipt.rtName, left, 12);

@@ -1,7 +1,7 @@
 'use client';
 
 import type { AdminPayment, SessionUser } from '@satu-rt/shared';
-import { api, ConfirmDialog, Drawer, SessionGate, useResource, useToast } from '@satu-rt/ui';
+import { Brand, api, ConfirmDialog, Drawer, SessionGate, useResource, useToast } from '@satu-rt/ui';
 import { clsx } from 'clsx';
 import { BadgeCheck, BookOpen, House, LogOut, Menu, Settings, Smartphone, Users, Wallet } from 'lucide-react';
 import Link from 'next/link';
@@ -100,6 +100,7 @@ function Shell({ user, children }: { user: SessionUser; children: ReactNode }) {
 
   const identity = (
     <div className="px-3">
+      <Brand inverted className="mb-4" />
       <p className="text-xl font-bold break-words">{rtName}</p>
       <p className="text-surface/70">{user.name}</p>
     </div>
