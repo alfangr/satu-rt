@@ -3,6 +3,7 @@
 import { clsx } from 'clsx';
 import { Eye, EyeOff } from 'lucide-react';
 import { useId, useState, type InputHTMLAttributes } from 'react';
+import { groupDigits } from '@satu-rt/shared';
 
 export type InputProps = InputHTMLAttributes<HTMLInputElement> & {
   label: string;
@@ -36,6 +37,35 @@ export function Input({ label, hint, error, className, id, ...props }: InputProp
         </p>
       )}
     </div>
+  );
+}
+
+export type AmountInputProps = Omit<InputProps, 'type' | 'value' | 'onChange'> & {
+  /** Digits only, without separators. */
+  value: string;
+  onChange: (digits: string) => void;
+};
+
+/** Whole rupiah, shown with thousand separators while typing. */
+export function AmountInput({ value, onChange, ...props }: AmountInputProps) {
+  return (
+    <Input
+      {...props}
+      inputMode="numeric"
+      value={groupDigits(value)}
+      onChange={(event) => {
+        const input = event.target;
+        const before = input.value.slice(0, input.selectionStart ?? input.value.length).replace(/\D/g, '').length;
+        const digits = input.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+        const text = groupDigits(digits);
+        // Write the text here, so the caret stays behind the same digit instead of jumping to the end.
+        let caret = 0;
+        for (let seen = 0; caret < text.length && seen < before; caret++) if (text[caret] !== '.') seen++;
+        input.value = text;
+        input.setSelectionRange(caret, caret);
+        onChange(digits);
+      }}
+    />
   );
 }
 

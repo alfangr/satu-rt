@@ -1,7 +1,7 @@
 'use client';
 
 import { addMonths, arrearSchema, currentPeriod, formatPeriod, type AppSettings, type House } from '@satu-rt/shared';
-import { api, Button, Dialog, errorMessages, ErrorState, Input, ListSkeleton, Select, useOnline, useResource } from '@satu-rt/ui';
+import { AmountInput, api, Button, Dialog, errorMessages, ErrorState, ListSkeleton, Select, useOnline, useResource } from '@satu-rt/ui';
 import { useState, type FormEvent } from 'react';
 import { houseLabel } from './arrears';
 import { fieldErrors, FormError } from './forms';
@@ -46,12 +46,11 @@ function Fields({ houses, fee, onSaved }: { houses: House[]; fee: number | undef
         onChange={setHouseId}
       />
       <Select label="Bulan tagihan" value={period} options={periodOptions()} onChange={setPeriod} />
-      <Input
+      <AmountInput
         label="Nominal (Rp)"
-        inputMode="numeric"
         value={amount}
         error={errors.amount}
-        onChange={(event) => setAmount(event.target.value.replace(/\D/g, ''))}
+        onChange={setAmount}
       />
       <FormError>{errors.form}</FormError>
       <Button type="submit" size="lg" block loading={loading} disabled={!online}>

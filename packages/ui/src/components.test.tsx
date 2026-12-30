@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { Button, ConfirmDialog, ErrorState, Input, Money, PinInput, StatusBadge } from './index';
+import { AmountInput, Button, ConfirmDialog, ErrorState, Input, Money, PinInput, StatusBadge } from './index';
 import { MonthPicker } from './month-picker';
 import { Select } from './select';
 
@@ -12,6 +12,32 @@ describe('Button', () => {
     render(<Button loading onClick={onClick}>Kirim bukti</Button>);
     await userEvent.click(screen.getByRole('button'));
     expect(onClick).not.toHaveBeenCalled();
+  });
+});
+
+describe('AmountInput', () => {
+  function Field({ onDigits }: { onDigits: (digits: string) => void }) {
+    const [value, setValue] = useState('');
+    return (
+      <AmountInput label="Nominal" value={value} onChange={(digits) => { setValue(digits); onDigits(digits); }} />
+    );
+  }
+
+  it('groups thousands while typing and hands over digits only', async () => {
+    const onDigits = vi.fn();
+    render(<Field onDigits={onDigits} />);
+    const input = screen.getByLabelText<HTMLInputElement>('Nominal');
+    await userEvent.type(input, '01500000');
+    expect(input.value).toBe('1.500.000');
+    expect(onDigits).toHaveBeenLastCalledWith('1500000');
+  });
+
+  it('keeps the caret in place when editing in the middle', async () => {
+    render(<Field onDigits={() => {}} />);
+    const input = screen.getByLabelText<HTMLInputElement>('Nominal');
+    await userEvent.type(input, '15000');
+    await userEvent.type(input, '27', { initialSelectionStart: 1, initialSelectionEnd: 1 });
+    expect(input.value).toBe('1.275.000');
   });
 });
 

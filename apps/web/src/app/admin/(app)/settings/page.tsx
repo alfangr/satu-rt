@@ -1,7 +1,7 @@
 'use client';
 
 import { settingsSchema, type AppSettings } from '@satu-rt/shared';
-import { api, Button, ConfirmDialog, ErrorState, errorMessages, Input, ListSkeleton, useOnline, useResource, useToast, InstallGuide } from '@satu-rt/ui';
+import { AmountInput, api, Button, ConfirmDialog, ErrorState, errorMessages, Input, ListSkeleton, useOnline, useResource, useToast, InstallGuide } from '@satu-rt/ui';
 import { useState, type FormEvent } from 'react';
 import { fieldErrors, FormError } from '@/components/admin/forms';
 import { PageHeader, Panel } from '@/components/admin/layout-parts';
@@ -59,7 +59,13 @@ function SettingsForm({ settings, name }: { settings: AppSettings | null; name: 
     <form onSubmit={submit} noValidate className="flex flex-col gap-5">
       <Panel title="Iuran">
       {field('rtName', 'Nama RT')}
-      {field('feeAmount', 'Iuran per bulan (Rp)', true, 'Berlaku untuk semua rumah. Tagihan lama tidak berubah.')}
+      <AmountInput
+        label="Iuran per bulan (Rp)"
+        hint="Berlaku untuk semua rumah. Tagihan lama tidak berubah."
+        value={form.feeAmount}
+        error={errors.feeAmount}
+        onChange={(feeAmount) => setForm({ ...form, feeAmount })}
+      />
       {field('dueDay', 'Tanggal jatuh tempo', true, 'Tanggal 1 sampai 28.')}
       </Panel>
       <Panel title="Rekening RT">

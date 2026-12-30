@@ -5,7 +5,7 @@ import {
   type LedgerType,
 } from '@satu-rt/shared';
 import {
-  api, Button, compressImage, Dialog, errorMessages, Input, newKey, ProgressBar, Select, uploadFile, useOnline,
+  AmountInput, api, Button, compressImage, Dialog, errorMessages, Input, newKey, ProgressBar, Select, uploadFile, useOnline,
 } from '@satu-rt/ui';
 import { useState, type FormEvent } from 'react';
 import { fieldErrors, FormError } from './forms';
@@ -81,12 +81,11 @@ export function CashEntryForm({ type, onClose, onSaved }: { type: LedgerType; on
           <Select label="Kategori" value={category} options={options} error={errors.category} onChange={setCategory} />
         )}
         <Input label="Keterangan" value={description} maxLength={120} error={errors.description} onChange={(e) => setDescription(e.target.value)} />
-        <Input
+        <AmountInput
           label="Nominal (Rp)"
-          inputMode="numeric"
           value={amount}
           error={errors.amount}
-          onChange={(e) => setAmount(e.target.value.replace(/\D/g, ''))}
+          onChange={setAmount}
         />
         <Input label="Tanggal" type="date" value={date} max={jakartaToday()} error={errors.date} onChange={(e) => setDate(e.target.value)} />
         {type === 'EXPENSE' && (
