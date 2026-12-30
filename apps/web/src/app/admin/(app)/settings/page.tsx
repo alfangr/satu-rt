@@ -5,6 +5,7 @@ import { api, Button, ConfirmDialog, ErrorState, errorMessages, Input, ListSkele
 import { useState, type FormEvent } from 'react';
 import { fieldErrors, FormError } from '@/components/admin/forms';
 import { PageHeader, Panel } from '@/components/admin/layout-parts';
+import { OwnHouse } from '@/components/admin/own-house';
 import { QrisSettings } from '@/components/admin/qris-settings';
 
 function SettingsForm({ settings, name }: { settings: AppSettings | null; name: string }) {
@@ -95,11 +96,14 @@ export default function SettingsPage() {
       {data && (
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
           <SettingsForm settings={data.settings} name={data.rtName} />
-          {data.settings && (
-            <Panel>
-              <QrisSettings />
-            </Panel>
-          )}
+          <div className="flex flex-col gap-5">
+            <OwnHouse />
+            {data.settings && (
+              <Panel>
+                <QrisSettings />
+              </Panel>
+            )}
+          </div>
         </div>
       )}
       <div className="max-w-md">

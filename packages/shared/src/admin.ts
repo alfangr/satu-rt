@@ -25,6 +25,9 @@ export const residentSchema = z.object({
   isActive: z.boolean(),
 });
 
+/** The house an admin lives in. Null unlinks it. */
+export const ownHouseSchema = z.object({ houseId: z.uuid().nullable() });
+
 export const settingsSchema = z.object({
   rtName: z.string().trim().min(1, 'Nama RT wajib diisi').max(60, 'Maksimal 60 karakter'),
   feeAmount: rupiahSchema.catch(0).pipe(z.number().positive('Isi nominal iuran dalam rupiah')),

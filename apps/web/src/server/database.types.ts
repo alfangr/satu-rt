@@ -332,6 +332,9 @@ isOneToOne: false
 "admin_save_settings":
 { Args: { "p_actor": string,"p_bank_account": string,"p_bank_holder": string,"p_bank_name": string,"p_due_day": number,"p_fee_amount": number,"p_rt_name": string }; Returns: undefined
                            },
+"admin_set_own_house":
+{ Args: { "p_actor": string,"p_house_id": string }; Returns: undefined
+                           },
 "approve_payment":
 { Args: { "p_actor": string,"p_payment_id": string,"p_today": string }; Returns: undefined
                            },

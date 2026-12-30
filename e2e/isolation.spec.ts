@@ -174,6 +174,8 @@ const cases: Record<string, (() => Promise<unknown>) | string> = {
     // Inside one RT, only the chair may take over another admin's account.
     expect(await send('officer', 'POST', `/api/admin/residents/${xChair}/reset-pin`)).toBe(403);
   },
+  'PUT /api/admin/me/house': async () =>
+    expect(await send('chair', 'PUT', '/api/admin/me/house', { houseId: y.house })).toBe(404),
   'GET /api/admin/payments': async () => none(await get('chair', '/api/admin/payments')),
   'GET /api/admin/payments/[id]': async () => expect(await send('chair', 'GET', `/api/admin/payments/${theirs.pending}`)).toBe(404),
   'POST /api/admin/payments/[id]/approve': async () =>

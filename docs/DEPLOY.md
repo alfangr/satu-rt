@@ -36,6 +36,10 @@ is applied, so do these in one sitting:
 
 Everyone stays signed in, and files uploaded earlier remain readable.
 
+### Later database changes
+
+Run a new migration in the SQL Editor first, then deploy. `20261231000000_admin_own_house.sql` adds the "Rumah saya" card on the settings page.
+
 ## 2. Push to a private GitHub repository
 
 The repository holds no secrets, but keep it private: the backups are stored with it.

@@ -105,6 +105,14 @@ SELECT pg_temp.expect((SELECT count(*) = 1 FROM users WHERE rt_id = :'rt_b' AND 
 SELECT admin_save_resident(:'officer_a', :'officer_a', NULL, 'Chair by another name', '628000000102', 'ADMIN', true, NULL, NULL);
 SELECT pg_temp.expect((SELECT position = 'CHAIR' FROM users WHERE id = :'officer_a'), 'saving without a position keeps it');
 
+-- ---------- An admin's own house ----------
+SELECT admin_set_own_house(:'chair_a', NULL);
+SELECT pg_temp.expect((SELECT house_id IS NULL FROM users WHERE id = :'chair_a'), 'an admin can unlink their house');
+SELECT admin_set_own_house(:'chair_a', :'house_a');
+SELECT pg_temp.expect((SELECT house_id = :'house_a' FROM users WHERE id = :'chair_a'), 'an admin can link a house');
+SELECT pg_temp.denied('SELECT admin_set_own_house({chair_a}, {house_b})', 'NOT_FOUND');
+SELECT pg_temp.denied('SELECT admin_set_own_house({resident_a}, {house_a})', 'FORBIDDEN');
+
 -- ---------- Superadmin ----------
 SELECT pg_temp.denied('SELECT superadmin_create_rt({chair_a}, ''RT C'', ''X'', ''628000000999'', ''CHAIR'', ''x'', NULL, NULL)', 'FORBIDDEN');
 SELECT pg_temp.denied('SELECT superadmin_reset_pin({chair_a}, {chair_b}, ''y'')', 'FORBIDDEN');

@@ -74,6 +74,23 @@ test('the chair sees their RT and appoints a treasurer', async ({ browser }) => 
   await expect(chair.getByText('Bendahara', { exact: true })).toBeVisible();
 });
 
+test('an admin links their own house', async () => {
+  const previous = chair.url();
+  await chair.goto(`${base}/admin/settings`);
+  const card = chair.locator('section').filter({ has: chair.getByRole('heading', { name: 'Rumah saya' }) });
+  const save = card.getByRole('button', { name: 'Simpan rumah' });
+  const me = () => chair.evaluate(async () => (await fetch('/api/auth/me')).json());
+  for (const [option, house] of [['Belum terhubung', null], ['Blok A No. 1', { block: 'A', number: '1' }]] as const) {
+    await card.getByRole('button', { name: /Rumah/ }).first().click();
+    await chair.getByRole('option', { name: option }).click();
+    await save.click();
+    await expect(save).toBeDisabled();
+    await expect.poll(async () => (await me()).house).toEqual(house);
+  }
+  await shot(chair, 'own-house');
+  await chair.goto(previous);
+});
+
 test('an admin who is not the chair cannot manage admins', async ({ browser }) => {
   const treasurer = await signIn(browser, '081900000003', pin, '102938');
   await treasurer.waitForURL(`${base}/admin`);
