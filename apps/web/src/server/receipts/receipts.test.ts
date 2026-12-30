@@ -11,6 +11,7 @@ const receipt: Receipt = {
   method: 'CASH',
   recordedBy: 'Admin\nContoh',
   total: 150000,
+  verifyUrl: 'https://example.test/verify/00000000-0000-4000-8000-000000000000',
   months: [{ kind: 'DUES', period: '2026-11', amount: 75000 }, { kind: 'EXTRA', period: '2026-12', amount: 75000 }],
 };
 const service = () =>
@@ -23,11 +24,18 @@ describe('receipts', () => {
     expect(header(await renderReceipt({ ...receipt, voided: true }))).toBe('%PDF-');
   });
 
+  it('shows the public check no names, and nothing for text that is not an id', async () => {
+    const shown = await service().verify('00000000-0000-4000-8000-000000000000');
+    expect(shown).toMatchObject({ number: receipt.number, total: receipt.total });
+    expect(shown).not.toHaveProperty('recordedBy');
+    await expect(service().verify('not-an-id')).resolves.toBeNull();
+  });
+
   it('gives a receipt to its own house and to admins only', async () => {
-    await expect(service().pdf({ rtId: 'rt-1', role: 'RESIDENT', houseId: 'house-1' }, 'p')).resolves.toMatchObject({ number: receipt.number });
-    await expect(service().pdf({ rtId: 'rt-1', role: 'ADMIN', houseId: null }, 'p')).resolves.toMatchObject({ number: receipt.number });
+    await expect(service().pdf({ rtId: 'rt-1', role: 'RESIDENT', houseId: 'house-1' }, 'p', 'https://example.test')).resolves.toMatchObject({ number: receipt.number });
+    await expect(service().pdf({ rtId: 'rt-1', role: 'ADMIN', houseId: null }, 'p', 'https://example.test')).resolves.toMatchObject({ number: receipt.number });
     for (const houseId of ['house-2', null]) {
-      await expect(service().pdf({ rtId: 'rt-1', role: 'RESIDENT', houseId }, 'p')).rejects.toMatchObject({ code: 'NOT_FOUND' });
+      await expect(service().pdf({ rtId: 'rt-1', role: 'RESIDENT', houseId }, 'p', 'https://example.test')).rejects.toMatchObject({ code: 'NOT_FOUND' });
     }
   });
 });

@@ -1,5 +1,6 @@
 import { formatPeriod, formatRupiah, type BillKind } from '@satu-rt/shared';
 import { PDFDocument, rgb, StandardFonts, degrees } from 'pdf-lib';
+import { create as createQr } from 'qrcode';
 
 export type Receipt = {
   number: string;
@@ -11,6 +12,8 @@ export type Receipt = {
   recordedBy: string;
   total: number;
   months: { kind: BillKind; period: string; amount: number }[];
+  /** The page that shows this receipt as stored, printed as a QR code. */
+  verifyUrl: string;
 };
 
 const methods: Record<string, string> = { QRIS: 'QRIS', TRANSFER: 'Transfer bank', CASH: 'Tunai' };
@@ -26,7 +29,7 @@ export async function renderReceipt(receipt: Receipt): Promise<Uint8Array> {
   const regular = await document.embedFont(StandardFonts.Helvetica);
   const bold = await document.embedFont(StandardFonts.HelveticaBold);
   const width = 360;
-  const height = 330 + receipt.months.length * 20;
+  const height = 408 + receipt.months.length * 20;
   const page = document.addPage([width, height]);
   const left = 28;
   const right = width - left;
@@ -64,6 +67,27 @@ export async function renderReceipt(receipt: Receipt): Promise<Uint8Array> {
   y -= 26;
   write('Total', left, 13, bold);
   writeRight(formatRupiah(receipt.total), 16, bold);
+
+  // Drawn as squares, so the code stays sharp at any zoom.
+  const { modules } = createQr(receipt.verifyUrl, { errorCorrectionLevel: 'M' });
+  const side = 60;
+  const cell = side / modules.size;
+  y -= 24 + side;
+  for (let row = 0; row < modules.size; row++) {
+    for (let column = 0; column < modules.size; column++) {
+      if (!modules.get(row, column)) continue;
+      page.drawRectangle({ x: left + column * cell, y: y + side - (row + 1) * cell, width: cell, height: cell, color: rgb(0, 0, 0) });
+    }
+  }
+  const beside = left + side + 12;
+  y += side - 14;
+  write('Cek keaslian', beside, 11, bold);
+  y -= 15;
+  write('Scan kode ini, lalu pastikan', beside, 9);
+  y -= 13;
+  write('alamat yang terbuka adalah', beside, 9);
+  y -= 13;
+  write(new URL(receipt.verifyUrl).host, beside, 9, bold);
 
   if (receipt.voided) {
     page.drawText('DIBATALKAN', {

@@ -82,6 +82,23 @@ test('a receipt is for its own house only, and residents cannot write', async ()
   expect(await status(page, '/api/admin/cash', 'POST')).toBe(403);
 });
 
+test('anyone holding a receipt can check it, without signing in', async ({ browser }) => {
+  const paymentId = (await cash(pages.resident!)).entries.find((entry: { category: string }) => entry.category === 'DUES').paymentId;
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  await page.goto(`${resident}/verify/${paymentId}`);
+  await expect(page.getByRole('heading', { name: 'Kuitansi sah' })).toBeVisible();
+  await expect(page.getByText('Blok A No. 2')).toBeVisible();
+  await page.screenshot({ path: 'test-results/shots/verify-valid.png', fullPage: true });
+  for (const id of ['00000000-0000-4000-8000-000000000000', 'anything']) {
+    await page.goto(`${resident}/verify/${id}`);
+    await expect(page.getByRole('heading', { name: 'Kuitansi tidak ditemukan' })).toBeVisible();
+  }
+  const receipt = await pages.resident!.request.get(`${resident}/api/receipts/${paymentId}`);
+  (await import('node:fs')).writeFileSync('test-results/shots/receipt.pdf', await receipt.body());
+  await context.close();
+});
+
 test('a rejected payment stays in the resident history', async () => {
   const page = pages.neighbour!;
   await page.goto(`${resident}/`);
