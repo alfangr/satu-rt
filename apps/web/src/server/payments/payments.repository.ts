@@ -1,8 +1,8 @@
-import type { AdminPayment, PaymentMethod, PaymentStatus, PaymentSummary } from '@satu-rt/shared';
+import type { AdminPayment, BillKind, PaymentMethod, PaymentStatus, PaymentSummary } from '@satu-rt/shared';
 import { unwrap } from '../database.error';
 import { Supabase } from '../supabase';
 
-const columns = 'id, method, total, status, reject_reason, created_at, items:payment_bills(period, amount), receipt:receipts(number, voided_at)';
+const columns = 'id, method, total, status, reject_reason, created_at, items:payment_bills(kind, period, amount), receipt:receipts(number, voided_at)';
 const adminColumns = `${columns}, proof_path, house:houses!inner(id, block, number), payer:users!payments_created_by_fkey(name)`;
 
 type Row = {
@@ -12,7 +12,7 @@ type Row = {
   status: PaymentStatus;
   reject_reason: string | null;
   created_at: string;
-  items: { period: string; amount: number }[];
+  items: { kind: BillKind; period: string; amount: number }[];
   /** A list because the unique rule is an index; it holds at most one. */
   receipt: { number: string; voided_at: string | null }[];
 };
@@ -31,8 +31,8 @@ const toSummary = (row: Row): PaymentSummary => ({
   createdAt: row.created_at,
   receipt: row.receipt[0] ? { number: row.receipt[0].number, voided: row.receipt[0].voided_at !== null } : null,
   months: row.items
-    .map(({ period, amount }) => ({ period: period.slice(0, 7), amount }))
-    .sort((a, b) => a.period.localeCompare(b.period)),
+    .map(({ kind, period, amount }) => ({ kind, period: period.slice(0, 7), amount }))
+    .sort((a, b) => a.period.localeCompare(b.period) || a.kind.localeCompare(b.kind)),
 });
 const toAdmin = (row: AdminRow): AdminPayment => ({ ...toSummary(row), house: row.house, payerName: row.payer.name });
 
@@ -56,6 +56,7 @@ export class PaymentsRepository {
         await this.supabase.db.rpc('payable_months', { p_rt: rtId, p_house_id: houseId, p_current: `${currentPeriod}-01` }),
       ) ?? [];
     return rows.map((row) => ({
+      kind: row.kind,
       period: row.period.slice(0, 7),
       amount: row.amount,
       dueDate: row.due_date,

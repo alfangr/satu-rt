@@ -33,14 +33,14 @@ isOneToOne: false
                   ]
                 },"bills": {
                   Row: {
-                    "amount": number,"due_date": string,"house_id": string,"id": string,"period": string,"status": Database["public"]['Enums']["BillStatus"]
+                    "amount": number,"due_date": string,"house_id": string,"id": string,"kind": Database["public"]['Enums']["BillKind"],"period": string,"status": Database["public"]['Enums']["BillStatus"]
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount": number,"due_date": string,"house_id": string,"id"?: string,"period": string,"status"?: Database["public"]['Enums']["BillStatus"]
+                    "amount": number,"due_date": string,"house_id": string,"id"?: string,"kind"?: Database["public"]['Enums']["BillKind"],"period": string,"status"?: Database["public"]['Enums']["BillStatus"]
                   }
                   Update: {
-                    "amount"?: number,"due_date"?: string,"house_id"?: string,"id"?: string,"period"?: string,"status"?: Database["public"]['Enums']["BillStatus"]
+                    "amount"?: number,"due_date"?: string,"house_id"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["BillKind"],"period"?: string,"status"?: Database["public"]['Enums']["BillStatus"]
                   }
                   Relationships: [
                     {
@@ -117,14 +117,14 @@ isOneToOne: false
                   ]
                 },"payment_bills": {
                   Row: {
-                    "active": boolean,"amount": number,"bill_id": string | null,"id": string,"payment_id": string,"period": string
+                    "active": boolean,"amount": number,"bill_id": string | null,"id": string,"kind": Database["public"]['Enums']["BillKind"],"payment_id": string,"period": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "active"?: boolean,"amount": number,"bill_id"?: string | null,"id"?: string,"payment_id": string,"period": string
+                    "active"?: boolean,"amount": number,"bill_id"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["BillKind"],"payment_id": string,"period": string
                   }
                   Update: {
-                    "active"?: boolean,"amount"?: number,"bill_id"?: string | null,"id"?: string,"payment_id"?: string,"period"?: string
+                    "active"?: boolean,"amount"?: number,"bill_id"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["BillKind"],"payment_id"?: string,"period"?: string
                   }
                   Relationships: [
                     {
@@ -311,6 +311,9 @@ isOneToOne: false
 "admin_add_bill":
 { Args: { "p_actor": string,"p_amount": number,"p_house_id": string,"p_period": string }; Returns: string
                            },
+"admin_add_bills":
+{ Args: { "p_actor": string,"p_amount": number,"p_house_ids": (string)[],"p_kind": Database["public"]['Enums']["BillKind"],"p_period": string }; Returns: number
+                           },
 "admin_delete_bill":
 { Args: { "p_actor": string,"p_bill_id": string,"p_current": string }; Returns: undefined
                            },
@@ -358,7 +361,7 @@ isOneToOne: false
                            },
 "payable_months":
 { Args: { "p_current": string,"p_house_id": string,"p_rt": string }; Returns: {
-              "amount": number,"bill_id": string,"due_date": string,"period": string
+              "amount": number,"bill_id": string,"due_date": string,"kind": Database["public"]['Enums']["BillKind"],"period": string
             }[]
                            },
 "record_cash_payment":
@@ -384,7 +387,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "BillStatus": "UNPAID"|"PENDING"|"PAID","LedgerType": "OPENING"|"INCOME"|"EXPENSE","PaymentMethod": "QRIS"|"TRANSFER"|"CASH","PaymentStatus": "PENDING"|"APPROVED"|"REJECTED"|"VOIDED","Position": "CHAIR"|"SECRETARY"|"TREASURER"|"OFFICER","Role": "RESIDENT"|"ADMIN"|"SUPERADMIN"
+            "BillKind": "DUES"|"EXTRA","BillStatus": "UNPAID"|"PENDING"|"PAID","LedgerType": "OPENING"|"INCOME"|"EXPENSE","PaymentMethod": "QRIS"|"TRANSFER"|"CASH","PaymentStatus": "PENDING"|"APPROVED"|"REJECTED"|"VOIDED","Position": "CHAIR"|"SECRETARY"|"TREASURER"|"OFFICER","Role": "RESIDENT"|"ADMIN"|"SUPERADMIN"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -500,7 +503,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "BillStatus": ["UNPAID", "PENDING", "PAID"],"LedgerType": ["OPENING", "INCOME", "EXPENSE"],"PaymentMethod": ["QRIS", "TRANSFER", "CASH"],"PaymentStatus": ["PENDING", "APPROVED", "REJECTED", "VOIDED"],"Position": ["CHAIR", "SECRETARY", "TREASURER", "OFFICER"],"Role": ["RESIDENT", "ADMIN", "SUPERADMIN"]
+            "BillKind": ["DUES", "EXTRA"],"BillStatus": ["UNPAID", "PENDING", "PAID"],"LedgerType": ["OPENING", "INCOME", "EXPENSE"],"PaymentMethod": ["QRIS", "TRANSFER", "CASH"],"PaymentStatus": ["PENDING", "APPROVED", "REJECTED", "VOIDED"],"Position": ["CHAIR", "SECRETARY", "TREASURER", "OFFICER"],"Role": ["RESIDENT", "ADMIN", "SUPERADMIN"]
           }
         }
 } as const

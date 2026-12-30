@@ -8,13 +8,14 @@ function setup() {
     listByHouse: vi.fn(async () => []),
     listOverdue: vi.fn(async () => []),
     generate: vi.fn(async () => 3),
-    addBill: vi.fn(async () => 'bill-1'),
+    addBills: vi.fn(async () => 1),
   };
   return { repository, service: new BillingService(repository as unknown as BillingRepository) };
 }
 
 describe('billing', () => {
   const newYearInJakarta = new Date('2026-12-31T17:05:00Z');
+  const bill = { houseIds: ['house-1'], kind: 'DUES' as const, period: '2027-01', amount: 1 };
 
   it('issues bills for the Jakarta month, not the UTC month', async () => {
     const { repository, service } = setup();
@@ -24,10 +25,10 @@ describe('billing', () => {
 
   it('accepts arrears up to the current month only', async () => {
     const { repository, service } = setup();
-    await expect(service.addArrear('admin-1', 'house-1', '2027-02', 1, newYearInJakarta))
+    await expect(service.addBills('admin-1', { ...bill, period: '2027-02' }, newYearInJakarta))
       .rejects.toMatchObject({ code: 'FUTURE_PERIOD' });
-    await expect(service.addArrear('admin-1', 'house-1', '2027-01', 1, newYearInJakarta)).resolves.toEqual({ id: 'bill-1' });
-    expect(repository.addBill).toHaveBeenCalledTimes(1);
+    await expect(service.addBills('admin-1', { ...bill, period: '2027-01' }, newYearInJakarta)).resolves.toEqual({ added: 1, skipped: 0 });
+    expect(repository.addBills).toHaveBeenCalledTimes(1);
   });
 
   it('reads only the signed-in house of the signed-in RT', async () => {

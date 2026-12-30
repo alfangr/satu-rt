@@ -1,6 +1,6 @@
 'use client';
 
-import { currentPeriod, formatPeriod, type AdminBill, type CashMonth, type House } from '@satu-rt/shared';
+import { currentPeriod, formatPeriod, type AdminBill, type CashMonth, type House, monthCount } from '@satu-rt/shared';
 import { Button, buttonClass, EmptyState, ErrorState, List, ListItem, Money, Scenery, Skeleton, useResource, useToast } from '@satu-rt/ui';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -96,7 +96,7 @@ export default function OverviewPage() {
               <ListItem
                 key={house.id}
                 title={houseLabel(house)}
-                description={`${bills.length} bulan belum dibayar`}
+                description={`${monthCount(bills)} bulan belum dibayar`}
                 trailing={<Money amount={total} className="font-bold" />}
                 onClick={() => router.push(`/admin/residents/${house.id}`)}
               />

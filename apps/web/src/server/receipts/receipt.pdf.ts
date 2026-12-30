@@ -1,4 +1,4 @@
-import { formatPeriod, formatRupiah } from '@satu-rt/shared';
+import { formatPeriod, formatRupiah, type BillKind } from '@satu-rt/shared';
 import { PDFDocument, rgb, StandardFonts, degrees } from 'pdf-lib';
 
 export type Receipt = {
@@ -10,7 +10,7 @@ export type Receipt = {
   method: string;
   recordedBy: string;
   total: number;
-  months: { period: string; amount: number }[];
+  months: { kind: BillKind; period: string; amount: number }[];
 };
 
 const methods: Record<string, string> = { QRIS: 'QRIS', TRANSFER: 'Transfer bank', CASH: 'Tunai' };
@@ -58,7 +58,7 @@ export async function renderReceipt(receipt: Receipt): Promise<Uint8Array> {
   y -= 4;
   rule();
   y -= 22;
-  for (const month of receipt.months) row(`Iuran ${formatPeriod(month.period)}`, formatRupiah(month.amount));
+  for (const month of receipt.months) row(`${month.kind === 'EXTRA' ? 'Tambahan iuran' : 'Iuran'} ${formatPeriod(month.period)}`, formatRupiah(month.amount));
   y -= 2;
   rule();
   y -= 26;

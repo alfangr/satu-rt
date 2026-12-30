@@ -121,6 +121,23 @@ SELECT pg_temp.denied('SELECT approve_payment({owner}, {pending_b}, ''2026-12-29
 SELECT superadmin_set_position('00000000-0000-0000-0000-00000000005a', :'chair_a', 'CHAIR');
 SELECT pg_temp.expect((SELECT position = 'OFFICER' FROM users WHERE id = :'officer_a'), 'the superadmin can name the chair');
 
+-- ---------- Several houses at once, and extra dues ----------
+SELECT pg_temp.denied('SELECT admin_add_bills({chair_a}, ARRAY[{house_a}, {house_b}]::uuid[], ''2026-03-01'', 1, ''DUES'')', 'NOT_FOUND');
+SELECT pg_temp.expect((SELECT count(*) = 0 FROM bills WHERE house_id = :'house_a' AND period = '2026-03-01'), 'one foreign house adds nothing');
+SELECT pg_temp.denied('SELECT admin_add_bills({resident_a}, ARRAY[{house_a}]::uuid[], ''2026-03-01'', 1, ''DUES'')', 'FORBIDDEN');
+SELECT pg_temp.expect(admin_add_bills(:'chair_a', ARRAY[:'house_a']::uuid[], '2026-03-01', 60000, 'DUES') = 1, 'dues are added');
+SELECT pg_temp.expect(admin_add_bills(:'chair_a', ARRAY[:'house_a']::uuid[], '2026-03-01', 20000, 'EXTRA') = 1, 'extra dues share the month');
+SELECT pg_temp.expect(admin_add_bills(:'chair_a', ARRAY[:'house_a']::uuid[], '2026-03-01', 20000, 'EXTRA') = 0, 'a house is charged once');
+SELECT pg_temp.expect(
+  (SELECT due_date >= (now() AT TIME ZONE 'Asia/Jakarta')::date FROM bills
+   WHERE house_id = :'house_a' AND period = '2026-03-01' AND kind = 'EXTRA'), 'an extra charge is not late from the start');
+SELECT pg_temp.expect(
+  (SELECT array_agg(kind::text ORDER BY n) = ARRAY['DUES', 'EXTRA']
+   FROM payable_months((SELECT rt_id FROM houses WHERE id = :'house_a'), :'house_a', '2026-12-01') WITH ORDINALITY AS m(period, amount, bill_id, due_date, kind, n)
+   WHERE period = '2026-03-01'), 'dues are paid before the extra charge');
+SELECT admin_delete_bill(:'chair_a', (SELECT id FROM bills WHERE house_id = :'house_a' AND period = '2026-03-01' AND kind = 'EXTRA'), '2026-03-01');
+SELECT pg_temp.expect((SELECT count(*) = 1 FROM bills WHERE house_id = :'house_a' AND period = '2026-03-01'), 'an extra charge can be deleted in its own month');
+
 SELECT superadmin_set_rt_active('00000000-0000-0000-0000-00000000005a', :'rt_b', false);
 SELECT pg_temp.denied('SELECT approve_payment({chair_b}, {pending_b}, ''2026-12-29'')', 'FORBIDDEN');
 SELECT pg_temp.expect(generate_bills('2027-01-01') = 1, 'a switched off RT is not billed');

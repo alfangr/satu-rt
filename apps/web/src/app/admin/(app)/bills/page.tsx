@@ -1,9 +1,9 @@
 'use client';
 
-import { currentPeriod, displayStatus, formatPeriod, type AdminBill, type House } from '@satu-rt/shared';
+import { currentPeriod, displayStatus, formatPeriod, type AdminBill, type House, billTitle } from '@satu-rt/shared';
 import { Button, EmptyState, ErrorState, List, ListItem, ListSkeleton, Money, Select, StatusBadge, useResource, useToast } from '@satu-rt/ui';
 import { useState } from 'react';
-import { ArrearForm, periodOptions } from '@/components/admin/arrear-form';
+import { BillsForm, periodOptions } from '@/components/admin/bills-form';
 import { groupByHouse, houseLabel } from '@/components/admin/arrears';
 import { CashForm } from '@/components/admin/cash-form';
 import { DuesBook } from '@/components/admin/dues-book';
@@ -28,7 +28,7 @@ function Overdue() {
           <ListItem
             key={house.id}
             title={houseLabel(house)}
-            description={bills.map((bill) => formatPeriod(bill.period)).join(', ')}
+            description={bills.map(billTitle).join(', ')}
             trailing={<Money amount={total} className="font-bold" />}
           />
         ))}
@@ -77,7 +77,12 @@ function ByMonth() {
             <ListItem
               key={bill.id}
               title={houseLabel(bill.house)}
-              description={<Money amount={bill.amount} />}
+              description={
+                <>
+                  <Money amount={bill.amount} />
+                  {bill.kind === 'EXTRA' && ' tambahan'}
+                </>
+              }
               trailing={<StatusBadge status={displayStatus(bill)} />}
             />
           ))}
@@ -151,7 +156,7 @@ export default function BillsPage() {
         actions={
           <>
             <Button variant="secondary" onClick={() => setAdding(true)}>
-              Input tunggakan lama
+              Tambah tagihan
             </Button>
             <Button onClick={() => setCash(true)}>Catat tunai</Button>
           </>
@@ -178,7 +183,7 @@ export default function BillsPage() {
         {tab === 'book' && (wide ? <Book key={version} /> : <ByMonth key={version} />)}
       </Panel>
       {cash && <CashForm onClose={() => setCash(false)} onSaved={() => saved('Pembayaran tunai dicatat')} />}
-      {adding && <ArrearForm onClose={() => setAdding(false)} onSaved={() => saved('Tagihan disimpan')} />}
+      {adding && <BillsForm onClose={() => setAdding(false)} onSaved={saved} />}
     </div>
   );
 }

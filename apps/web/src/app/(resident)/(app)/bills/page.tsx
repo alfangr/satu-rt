@@ -1,6 +1,6 @@
 'use client';
 
-import { displayStatus, formatPeriod, type Bill } from '@satu-rt/shared';
+import { displayStatus, type Bill, billTitle } from '@satu-rt/shared';
 import { EmptyState, ErrorState, List, ListItem, ListSkeleton, Money, StatusBadge, useResource } from '@satu-rt/ui';
 import { PaymentHistory } from '@/components/payment-history';
 import { RejectionNotice } from '@/components/rejection-notice';
@@ -27,7 +27,7 @@ export default function BillsPage() {
               .map((bill) => (
                 <ListItem
                   key={bill.id}
-                  title={formatPeriod(bill.period)}
+                  title={billTitle(bill)}
                   description={<Money amount={bill.amount} />}
                   trailing={<StatusBadge status={displayStatus(bill)} />}
                 />

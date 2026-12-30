@@ -65,7 +65,7 @@ for (const { block, number, name, phone, role } of houses) {
       due_date: dueDateFor(period, DUE_DAY),
     };
   });
-  check((await db.from('bills').upsert(bills, { onConflict: 'house_id,period', ignoreDuplicates: true })).error);
+  check((await db.from('bills').upsert(bills, { onConflict: 'house_id,period,kind', ignoreDuplicates: true })).error);
 }
 
 console.log(`Sample data ready: ${houses.length} houses.`);

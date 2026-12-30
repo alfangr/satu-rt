@@ -109,7 +109,7 @@ describe('MonthPicker', () => {
     period: `2027-0${index + 1}`,
     amount: 100,
     dueDate: `2027-0${index + 1}-10`,
-    billed: index < 2,
+    kind: 'DUES' as const, billed: index < 2,
   }));
 
   it('shows a few months first and selects everything up to the tapped one', () => {

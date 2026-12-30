@@ -1,6 +1,6 @@
 'use client';
 
-import { formatPeriod, type PaymentSummary } from '@satu-rt/shared';
+import { type PaymentSummary, billTitle } from '@satu-rt/shared';
 import { List, ListItem, Money, useResource } from '@satu-rt/ui';
 
 /** Receipts of this house, newest first. */
@@ -15,7 +15,7 @@ export function PaymentHistory() {
         {issued.map((payment) => (
           <ListItem
             key={payment.id}
-            title={payment.months.map((month) => formatPeriod(month.period)).join(', ')}
+            title={payment.months.map(billTitle).join(', ')}
             description={
               <>
                 <Money amount={payment.total} />

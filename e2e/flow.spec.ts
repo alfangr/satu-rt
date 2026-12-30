@@ -98,6 +98,34 @@ test('the monthly job needs its secret', async ({ request }) => {
   expect((await run.json()).created).toBe(0);
 });
 
+test('an admin charges every house extra, on top of the paid month', async () => {
+  const page = pages.admin!;
+  await page.goto(`${admin}/bills`);
+  const add = async () => {
+    await page.getByRole('button', { name: 'Tambah tagihan' }).click();
+    await dialog(page).getByRole('button', { name: /Jenis/ }).click();
+    await page.getByRole('option', { name: 'Tambahan iuran' }).click();
+    await dialog(page).getByLabel('Nominal per rumah (Rp)').fill('20000');
+    await dialog(page).getByRole('checkbox', { name: /Pilih semua/ }).check();
+    await dialog(page).getByRole('button', { name: 'Simpan tagihan' }).click();
+    await dialog(page).screenshot({ path: 'test-results/shots/extra-dues-form.png' });
+    await dialog(page).getByRole('button', { name: 'Ya, simpan' }).click();
+  };
+  await add();
+  await expect(page.getByText(/Tagihan disimpan untuk 3 rumah/)).toBeVisible();
+  // A second time charges nobody.
+  await add();
+  await expect(dialog(page).getByRole('alert')).toBeVisible();
+  await dialog(page).getByRole('button', { name: 'Tutup' }).click();
+
+  const resident_ = pages.resident!;
+  await resident_.goto(`${resident}/`);
+  await expect(resident_.getByRole('list', { name: 'Tagihan berjalan' }).getByText(/^Tambahan /)).toBeVisible();
+  await resident_.screenshot({ path: 'test-results/shots/extra-dues-resident.png', fullPage: true });
+  await resident_.getByRole('link', { name: 'Bayar iuran' }).click();
+  await expect(resident_.getByRole('checkbox', { name: /Tambahan/ })).toBeChecked();
+});
+
 test('an admin moves between the dashboard and the resident view', async () => {
   const page = pages.admin!;
   await page.setViewportSize({ width: 1280, height: 800 });

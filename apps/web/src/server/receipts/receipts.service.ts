@@ -12,7 +12,7 @@ export class ReceiptsRepository {
       await this.supabase.db
         .from('receipts')
         .select(
-          'number, issued_at, voided_at, rt:rts!inner(name), payment:payments!inner(house_id, method, total, items:payment_bills(period, amount), house:houses(block, number), verifier:users!payments_verified_by_fkey(name))',
+          'number, issued_at, voided_at, rt:rts!inner(name), payment:payments!inner(house_id, method, total, items:payment_bills(kind, period, amount), house:houses(block, number), verifier:users!payments_verified_by_fkey(name))',
         )
         .eq('rt_id', rtId)
         .eq('payment_id', paymentId)
@@ -32,8 +32,8 @@ export class ReceiptsRepository {
         recordedBy: payment.verifier?.name ?? '-',
         total: payment.total,
         months: payment.items
-          .map((item) => ({ period: item.period.slice(0, 7), amount: item.amount }))
-          .sort((a, b) => a.period.localeCompare(b.period)),
+          .map((item) => ({ kind: item.kind, period: item.period.slice(0, 7), amount: item.amount }))
+          .sort((a, b) => a.period.localeCompare(b.period) || a.kind.localeCompare(b.kind)),
       },
     };
   }

@@ -1,6 +1,7 @@
 import { displayStatus, type AdminBill } from '@satu-rt/shared';
 import { Money } from '@satu-rt/ui';
 import { clsx } from 'clsx';
+import { worstBill } from './status';
 
 const parts = [
   { id: 'PAID', label: 'Lunas', bar: 'bg-paid' },
@@ -12,7 +13,13 @@ const parts = [
 /** How far this month's collection has come, by rupiah and by house. */
 export function MonthSummary({ bills }: { bills: AdminBill[] }) {
   const sum = (list: AdminBill[]) => list.reduce((total, bill) => total + bill.amount, 0);
-  const groups = parts.map((part) => ({ ...part, bills: bills.filter((bill) => displayStatus(bill) === part.id) }));
+  // Rupiah counts every bill. A house is counted once, under what needs attention first.
+  const houses = [...new Set(bills.map((bill) => bill.house.id))].map((id) => worstBill(bills.filter((bill) => bill.house.id === id))!);
+  const groups = parts.map((part) => ({
+    ...part,
+    bills: bills.filter((bill) => displayStatus(bill) === part.id),
+    houses: houses.filter((bill) => displayStatus(bill) === part.id).length,
+  }));
   const total = sum(bills);
   const paid = sum(groups[0]!.bills);
   return (
@@ -39,7 +46,7 @@ export function MonthSummary({ bills }: { bills: AdminBill[] }) {
                 <span aria-hidden className={clsx('size-3 rounded-full', group.bar)} />
                 {group.label}
               </span>
-              <span className="font-semibold tabular-nums">{group.bills.length} rumah</span>
+              <span className="font-semibold tabular-nums">{group.houses} rumah</span>
             </li>
           ))}
       </ul>

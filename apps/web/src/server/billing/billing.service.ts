@@ -1,5 +1,5 @@
 import { HttpStatus } from '../http-status';
-import { currentPeriod, jakartaToday, type AdminBill, type Bill } from '@satu-rt/shared';
+import { currentPeriod, jakartaToday, type AdminBill, type Bill, type NewBillsInput } from '@satu-rt/shared';
 import { AppError } from '../database.error';
 import { BillingRepository } from './billing.repository';
 
@@ -26,8 +26,11 @@ export class BillingService {
   }
 
   /** Future months are only billed by the monthly job or by paying in advance. */
-  async addArrear(actorId: string, houseId: string, period: string, amount: number, now = new Date()) {
+  async addBills(actorId: string, { houseIds, period, amount, kind }: NewBillsInput, now = new Date()) {
     if (period > currentPeriod(now)) throw new AppError('FUTURE_PERIOD', HttpStatus.BAD_REQUEST);
-    return { id: await this.repository.addBill(actorId, houseId, period, amount) };
+    const chosen = [...new Set(houseIds)];
+    const added = await this.repository.addBills(actorId, chosen, period, amount, kind);
+    if (added === 0) throw new AppError('DUPLICATE_BILL', HttpStatus.CONFLICT);
+    return { added, skipped: chosen.length - added };
   }
 }

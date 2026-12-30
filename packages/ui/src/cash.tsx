@@ -25,7 +25,7 @@ export function entryTitle(entry: CashEntry): string {
 
 export function entryNote(entry: CashEntry): string {
   if (entry.isReversal) return `Alasan: ${entry.reason}`;
-  if (entry.category === 'DUES') return entry.periods.map(formatPeriod).join(', ');
+  if (entry.category === 'DUES') return [...new Set(entry.periods)].map(formatPeriod).join(', ');
   return categoryLabel(entry.category);
 }
 

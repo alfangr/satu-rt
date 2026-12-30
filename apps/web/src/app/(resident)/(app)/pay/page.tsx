@@ -1,6 +1,6 @@
 'use client';
 
-import { formatPeriod, type PaymentOptions } from '@satu-rt/shared';
+import { type PaymentOptions, billTitle } from '@satu-rt/shared';
 import {
   api, Button, buttonClass, ConfirmDialog, EmptyState, ErrorState, errorMessages, ListSkeleton, Money,
   MonthPicker, newKey, PhotoField, ProgressBar, SuccessState, uploadFile, useOnline, useResource,
@@ -136,7 +136,7 @@ function PayForm({ options, reload }: { options: PaymentOptions; reload: () => v
         confirmLabel="Kirim"
       >
         <p>
-          {chosen.map((month) => formatPeriod(month.period)).join(', ')}. Total <Money amount={total} className="font-bold" />.
+          {chosen.map(billTitle).join(', ')}. Total <Money amount={total} className="font-bold" />.
         </p>
       </ConfirmDialog>
     </>

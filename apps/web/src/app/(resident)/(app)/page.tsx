@@ -1,6 +1,6 @@
 'use client';
 
-import { displayStatus, formatPeriod, type Bill, type CashMonth } from '@satu-rt/shared';
+import { displayStatus, type Bill, type CashMonth, billTitle, monthCount } from '@satu-rt/shared';
 import {
   Brand, buttonClass, ErrorState, List, ListItem, ListSkeleton, Money, Scenery, Skeleton, StatusBadge, SuccessState, useResource,
 } from '@satu-rt/ui';
@@ -15,7 +15,7 @@ export default function HomePage() {
   // Oldest first: that is the order they are paid in.
   const due = data?.bills.filter((bill) => bill.status === 'UNPAID').reverse() ?? [];
   const waiting = data?.bills.filter((bill) => bill.status === 'PENDING').reverse() ?? [];
-  const overdue = due.filter((bill) => displayStatus(bill) === 'OVERDUE').length;
+  const overdue = monthCount(due.filter((bill) => displayStatus(bill) === 'OVERDUE'));
   const open = [...due, ...waiting];
 
   return (
@@ -43,7 +43,7 @@ export default function HomePage() {
         <section className="relative -mt-12 flex flex-col gap-1 rounded-card bg-surface p-5 shadow-layer">
           <p className="text-muted">Harus dibayar</p>
           <Money amount={due.reduce((sum, bill) => sum + bill.amount, 0)} className="text-3xl font-bold" />
-          <p>{`${due.length} bulan${overdue ? ` · ${overdue} menunggak` : ''}`}</p>
+          <p>{`${monthCount(due)} bulan${overdue ? ` · ${overdue} menunggak` : ''}`}</p>
           <Link href="/pay" className={buttonClass({ size: 'lg', block: true })}>
             Bayar iuran
           </Link>
@@ -68,7 +68,7 @@ export default function HomePage() {
           {open.map((bill) => (
             <ListItem
               key={bill.id}
-              title={formatPeriod(bill.period)}
+              title={billTitle(bill)}
               description={<Money amount={bill.amount} />}
               trailing={<StatusBadge status={displayStatus(bill)} />}
             />

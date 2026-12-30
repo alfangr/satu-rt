@@ -1,6 +1,6 @@
 'use client';
 
-import { formatPeriod, type PaymentSummary } from '@satu-rt/shared';
+import { type PaymentSummary, billTitle } from '@satu-rt/shared';
 import { buttonClass, useResource } from '@satu-rt/ui';
 import Link from 'next/link';
 
@@ -13,7 +13,7 @@ export function RejectionNotice() {
     <div className="flex flex-col items-start gap-2 rounded-control bg-overdue-bg p-3">
       <p className="font-bold text-overdue">Bukti bayar ditolak</p>
       <p>
-        {latest.months.map((month) => formatPeriod(month.period)).join(', ')}. Alasan: {latest.rejectReason}
+        {latest.months.map(billTitle).join(', ')}. Alasan: {latest.rejectReason}
       </p>
       <Link href="/pay" className={buttonClass({ variant: 'secondary' })}>
         Unggah ulang

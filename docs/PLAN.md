@@ -147,7 +147,7 @@ queue beside the proof photo under Verifikasi. The cash balance joins the overvi
 ```
 Verifikasi: queue | detail: proof photo, months, total, [Tolak] [Setujui]
 Warga:      search, houses, occupants, add/edit, reset PIN
-Tagihan:    month/status filter, [Catat tunai], [Input tunggakan lama]
+Tagihan:    month/status filter, [Catat tunai], [Tambah tagihan]
 Kas:        balance, month filter, list, [Catat pemasukan] [Catat pengeluaran], reverse entry
 ```
 
@@ -157,7 +157,8 @@ On phones the menu button at the top left opens a drawer from the left, and tabl
 
 1. A "Pengaturan" menu is added to the admin app for fee, due day, bank account and QRIS.
 2. Reversing a dues income entry voids the payment, returns the bills to unpaid and marks the receipt void.
-3. For old arrears the admin enters the amount, prefilled with the current fee.
+3. For old arrears the admin enters the amount, prefilled with the current fee. One entry can cover several houses.
+   An extra charge (the fee went up after billing) is a separate bill of kind `EXTRA` for the same month.
 4. The owner creates `.env*` files; session permissions block the agent from doing so.
 5. The owner adds the GitHub Actions workflow files from content the agent provides.
 6. The owner has a Supabase project. No local Docker database is needed for their setup.

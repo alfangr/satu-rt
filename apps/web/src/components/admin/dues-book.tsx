@@ -2,7 +2,7 @@ import { displayStatus, formatPeriod, type AdminBill, type House } from '@satu-r
 import { clsx } from 'clsx';
 import Link from 'next/link';
 import { marks } from './layout-parts';
-import { byBlock } from './status';
+import { byBlock, worstBill } from './status';
 
 const shortMonth = new Intl.DateTimeFormat('id-ID', { month: 'short', timeZone: 'UTC' });
 const months = Array.from({ length: 12 }, (_, index) => ({
@@ -12,7 +12,11 @@ const months = Array.from({ length: 12 }, (_, index) => ({
 
 /** The RT dues book: one row per house, one stamp per month. */
 export function DuesBook({ year, houses, bills }: { year: string; houses: House[]; bills: AdminBill[] }) {
-  const byCell = new Map(bills.map((bill) => [`${bill.house.id} ${bill.period}`, bill]));
+  const byCell = new Map<string, AdminBill[]>();
+  for (const bill of bills) {
+    const cell = `${bill.house.id} ${bill.period}`;
+    byCell.set(cell, [...(byCell.get(cell) ?? []), bill]);
+  }
   return (
     <div className="overflow-x-auto">
       <table className="w-full border-collapse text-left">
@@ -40,7 +44,7 @@ export function DuesBook({ year, houses, bills }: { year: string; houses: House[
                 </th>
                 {months.map((month) => {
                   const period = `${year}-${month.key}`;
-                  const bill = byCell.get(`${house.id} ${period}`);
+                  const bill = worstBill(byCell.get(`${house.id} ${period}`) ?? []);
                   const mark = bill ? marks[displayStatus(bill)] : undefined;
                   const label = `${formatPeriod(period)}: ${mark?.label ?? 'belum ada tagihan'}`;
                   return (

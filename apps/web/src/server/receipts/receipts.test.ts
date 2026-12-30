@@ -11,7 +11,7 @@ const receipt: Receipt = {
   method: 'CASH',
   recordedBy: 'Admin\nContoh',
   total: 150000,
-  months: [{ period: '2026-11', amount: 75000 }, { period: '2026-12', amount: 75000 }],
+  months: [{ kind: 'DUES', period: '2026-11', amount: 75000 }, { kind: 'EXTRA', period: '2026-12', amount: 75000 }],
 };
 const service = () =>
   new ReceiptsService({ find: vi.fn(async () => ({ houseId: 'house-1', receipt })) } as unknown as ReceiptsRepository);

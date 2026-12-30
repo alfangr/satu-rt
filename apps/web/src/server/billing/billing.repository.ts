@@ -1,18 +1,19 @@
-import type { AdminBill, Bill, BillStatus } from '@satu-rt/shared';
+import type { AdminBill, Bill, BillKind, BillStatus } from '@satu-rt/shared';
 import { unwrap } from '../database.error';
 import { Supabase } from '../supabase';
 
-type BillRow = { id: string; period: string; amount: number; due_date: string; status: BillStatus };
+type BillRow = { id: string; kind: BillKind; period: string; amount: number; due_date: string; status: BillStatus };
 type AdminBillRow = BillRow & { house: { id: string; block: string; number: string } };
 
-const columns = 'id, period, amount, due_date, status';
+const columns = 'id, kind, period, amount, due_date, status';
 // Bills carry no RT of their own: the inner join on the house filters them.
 const ownColumns = `${columns}, house:houses!inner(rt_id)`;
 const adminColumns = `${columns}, house:houses!inner(id, block, number)`;
 const PAGE = 1000;
 
-const toBill = ({ id, period, amount, due_date, status }: BillRow): Bill => ({
+const toBill = ({ id, kind, period, amount, due_date, status }: BillRow): Bill => ({
   id,
+  kind,
   period: period.slice(0, 7),
   amount,
   dueDate: due_date,
@@ -74,14 +75,15 @@ export class BillingRepository {
     );
   }
 
-  async addBill(actorId: string, houseId: string, period: string, amount: number): Promise<string> {
+  async addBills(actorId: string, houseIds: string[], period: string, amount: number, kind: BillKind): Promise<number> {
     return unwrap(
-      await this.supabase.db.rpc('admin_add_bill', {
+      await this.supabase.db.rpc('admin_add_bills', {
         p_actor: actorId,
-        p_house_id: houseId,
+        p_house_ids: houseIds,
         p_period: `${period}-01`,
         p_amount: amount,
+        p_kind: kind,
       }),
-    ) as string;
+    ) as number;
   }
 }

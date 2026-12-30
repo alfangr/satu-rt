@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { BillKind } from './billing.js';
 
 export const MAX_PROOF_BYTES = 5 * 1024 * 1024;
 export const imageTypes = ['image/jpeg', 'image/png'] as const;
@@ -30,7 +31,7 @@ export const qrisSchema = z.object({ path: z.string().min(1).max(200) });
 
 export type PaymentMethod = 'QRIS' | 'TRANSFER' | 'CASH';
 export type PaymentStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'VOIDED';
-export type PayableMonth = { period: string; amount: number; dueDate: string; billed: boolean };
+export type PayableMonth = { kind: BillKind; period: string; amount: number; dueDate: string; billed: boolean };
 export type PaymentSummary = {
   id: string;
   method: PaymentMethod;
@@ -38,7 +39,7 @@ export type PaymentSummary = {
   status: PaymentStatus;
   rejectReason: string | null;
   createdAt: string;
-  months: { period: string; amount: number }[];
+  months: { kind: BillKind; period: string; amount: number }[];
   receipt: { number: string; voided: boolean } | null;
 };
 export type AdminPayment = PaymentSummary & {

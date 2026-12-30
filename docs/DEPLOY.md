@@ -38,7 +38,7 @@ Everyone stays signed in, and files uploaded earlier remain readable.
 
 ### Later database changes
 
-Run a new migration in the SQL Editor first, then deploy. `20261231000000_admin_own_house.sql` adds the "Rumah saya" card on the settings page.
+Run a new migration in the SQL Editor first, then deploy. `20261231000000_admin_own_house.sql` adds the "Rumah saya" card on the settings page. `20270101000000_extra_dues.sql` adds extra dues and bills for many houses at once; deploy right after running it.
 
 ## 2. Push to a private GitHub repository
 

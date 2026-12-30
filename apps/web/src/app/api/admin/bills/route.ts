@@ -1,4 +1,4 @@
-import { arrearSchema, periodSchema } from '@satu-rt/shared';
+import { newBillsSchema, periodSchema } from '@satu-rt/shared';
 import { adminRoute, body, parse } from '@/server/route';
 import { services } from '@/server/services';
 
@@ -11,6 +11,5 @@ export const GET = adminRoute(({ request, user }) => {
 });
 
 export const POST = adminRoute(async ({ request, user }) => {
-  const { houseId, period, amount } = await body(request, arrearSchema);
-  return services().billing.addArrear(user.id, houseId, period, amount);
+  return services().billing.addBills(user.id, await body(request, newBillsSchema));
 });

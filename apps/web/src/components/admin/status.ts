@@ -3,11 +3,19 @@ import type { DisplayStatus } from '@satu-rt/ui';
 
 export type HouseState = { status: DisplayStatus | 'NONE'; overdueCount: number };
 
+const urgency = ['OVERDUE', 'UNPAID', 'PENDING', 'PAID'] as const;
+
+/** A month can hold dues and an extra charge: the one that needs attention stands for both. */
+export function worstBill<T extends AdminBill>(bills: T[], now = new Date()): T | undefined {
+  const rank = (bill: T) => urgency.indexOf(displayStatus(bill, now));
+  return [...bills].sort((a, b) => rank(a) - rank(b))[0];
+}
+
 /** What matters most about a house: old debt first, then this month's bill. */
 export function houseState(houseId: string, overdue: AdminBill[], month: AdminBill[], now = new Date()): HouseState {
   const overdueCount = overdue.filter((bill) => bill.house.id === houseId).length;
   if (overdueCount > 0) return { status: 'OVERDUE', overdueCount };
-  const bill = month.find((item) => item.house.id === houseId);
+  const bill = worstBill(month.filter((item) => item.house.id === houseId), now);
   return { status: bill ? displayStatus(bill, now) : 'NONE', overdueCount };
 }
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { formatPeriod, rejectSchema, type AdminPayment } from '@satu-rt/shared';
+import { rejectSchema, type AdminPayment, billTitle, type PaymentSummary } from '@satu-rt/shared';
 import {
   api, Button, Dialog, errorMessages, ErrorState, Input, Money, Skeleton, useOnline, useResource, useToast,
 } from '@satu-rt/ui';
@@ -10,8 +10,8 @@ import { houseLabel } from './arrears';
 import { FormError } from './forms';
 
 export const methodLabel = { QRIS: 'QRIS', TRANSFER: 'Transfer', CASH: 'Tunai' };
-export const monthList = (payment: { months: { period: string }[] }) =>
-  payment.months.map((month) => formatPeriod(month.period)).join(', ');
+export const monthList = (payment: Pick<PaymentSummary, 'months'>) =>
+  payment.months.map(billTitle).join(', ');
 
 /** Look at the proof, then confirm approval or give a rejection reason. */
 export function PaymentDetail({ id, onProcessed, heading = false }: { id: string; onProcessed: () => void; heading?: boolean }) {

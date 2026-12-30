@@ -1,6 +1,6 @@
 'use client';
 
-import { formatPeriod, isOverdue, type PayableMonth } from '@satu-rt/shared';
+import { billTitle, isOverdue, type PayableMonth } from '@satu-rt/shared';
 import { useState } from 'react';
 import { Button } from './button';
 import { Money } from './money';
@@ -25,7 +25,7 @@ export function MonthPicker({
     <div className="flex flex-col gap-2">
       <ul className="divide-y divide-line border-y border-line">
         {visible.map((month, index) => (
-          <li key={month.period}>
+          <li key={`${month.period} ${month.kind}`}>
             <label className="flex min-h-14 cursor-pointer items-center gap-3 py-2">
               <input
                 type="checkbox"
@@ -34,7 +34,7 @@ export function MonthPicker({
                 onChange={() => onChange(index < count ? index : index + 1)}
               />
               <span className="flex-1">
-                <span className="block font-semibold">{formatPeriod(month.period)}</span>
+                <span className="block font-semibold">{billTitle(month)}</span>
                 {overdue(month) && <StatusBadge status="OVERDUE" />}
               </span>
               <Money amount={month.amount} />
