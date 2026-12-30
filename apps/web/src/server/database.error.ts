@@ -25,6 +25,7 @@ export function unwrap<T>(result: { data: T; error: DbError | null }): T {
   if (error.code === '23505' && error.message.includes('bills_house_id_period')) {
     throw new AppError('DUPLICATE_BILL', HttpStatus.CONFLICT);
   }
+  if (error.message.includes('RT_ACTIVE')) throw new AppError('RT_ACTIVE', HttpStatus.CONFLICT);
   if (error.message.includes('NOT_CHAIR')) throw new AppError('NOT_CHAIR', HttpStatus.FORBIDDEN);
   if (error.message.includes('FORBIDDEN')) throw new AppError('FORBIDDEN', HttpStatus.FORBIDDEN);
   if (error.message.includes('SELF_CHANGE')) throw new AppError('SELF_CHANGE', HttpStatus.CONFLICT);

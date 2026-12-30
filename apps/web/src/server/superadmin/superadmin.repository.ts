@@ -1,5 +1,6 @@
 import type { NewRtInput, Position, Rt } from '@satu-rt/shared';
 import { unwrap } from '../database.error';
+import type { Bucket } from '../storage.service';
 import { Supabase } from '../supabase';
 
 // Admins only, and never pin_hash: these rows go to the client.
@@ -40,6 +41,13 @@ export class SuperadminRepository {
 
   async setRtActive(actorId: string, rtId: string, isActive: boolean): Promise<void> {
     unwrap(await this.supabase.db.rpc('superadmin_set_rt_active', { p_actor: actorId, p_rt: rtId, p_is_active: isActive }));
+  }
+
+  /** Returns the stored files the RT leaves behind, per bucket. */
+  async deleteRt(actorId: string, rtId: string, name: string): Promise<Record<Bucket, string[]>> {
+    return unwrap(
+      await this.supabase.db.rpc('superadmin_delete_rt', { p_actor: actorId, p_rt: rtId, p_name: name }),
+    ) as Record<Bucket, string[]>;
   }
 
   async setPosition(actorId: string, userId: string, position: Position): Promise<void> {

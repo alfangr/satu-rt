@@ -111,3 +111,15 @@ test('switching the RT off signs its users out', async () => {
   await chair.reload();
   await chair.waitForURL(`${base}/admin/login`);
 });
+
+test('the superadmin deletes a switched off RT after typing its name', async () => {
+  const panel = owner.locator('section').filter({ has: owner.getByRole('heading', { name: 'RT Baru (nonaktif)' }) });
+  await panel.getByRole('button', { name: 'Hapus' }).click();
+  const confirm = dialog(owner).getByRole('button', { name: 'Hapus permanen' });
+  await expect(confirm).toBeDisabled();
+  await dialog(owner).getByLabel('Ketik nama RT untuk konfirmasi').fill('RT Baru');
+  await shot(owner, 'superadmin-delete-rt');
+  await confirm.click();
+  await expect(owner.getByText('RT dihapus')).toBeVisible();
+  await expect(owner.getByRole('heading', { name: /RT Baru/ })).toHaveCount(0);
+});

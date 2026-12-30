@@ -17,6 +17,13 @@ export class StorageService {
     return data?.signedUrl ?? null;
   }
 
+  /** A file that stays behind is only unused space, so a failure is logged and not thrown. */
+  async remove(bucket: Bucket, paths: string[]): Promise<void> {
+    if (paths.length === 0) return;
+    const { error } = await this.supabase.db.storage.from(bucket).remove(paths);
+    if (error) console.error(`Could not remove ${paths.length} files from ${bucket}: ${error.message}`);
+  }
+
   /** Null when the object does not exist. */
   async info(bucket: Bucket, path: string): Promise<{ size: number; contentType: string } | null> {
     const { data, error } = await this.supabase.db.storage.from(bucket).info(path);

@@ -152,4 +152,17 @@ SELECT pg_temp.expect((SELECT count(*) = 1 FROM houses WHERE block = 'Z'), 'hous
 SELECT pg_temp.expect((SELECT count(*) = 2 FROM users WHERE phone LIKE '6280000005%' AND role = 'RESIDENT' AND must_change_pin), 'imported as residents');
 SELECT pg_temp.denied('SELECT admin_import_residents({resident_a}, ''[]'')', 'FORBIDDEN');
 
+-- ---------- Deleting an RT ----------
+SELECT pg_temp.expect((SELECT count(*) > 0 FROM ledger_entries WHERE rt_id = :'rt_b'), 'the RT to delete has cash entries');
+SELECT pg_temp.denied('SELECT superadmin_delete_rt({chair_a}, {rt_b}, ''RT B'')', 'FORBIDDEN');
+SELECT pg_temp.denied('SELECT superadmin_delete_rt({owner}, {rt_a}, ''x'')', 'RT_ACTIVE');
+SELECT pg_temp.denied('SELECT superadmin_delete_rt({owner}, {rt_b}, ''x'')', 'INVALID_INPUT');
+CREATE TEMP TABLE before_delete AS SELECT count(*) AS entries FROM ledger_entries WHERE rt_id <> :'rt_b';
+SELECT superadmin_delete_rt('00000000-0000-0000-0000-00000000005a', id, name) AS files FROM rts WHERE id = :'rt_b' \gset
+SELECT pg_temp.expect(NOT EXISTS (SELECT 1 FROM rts WHERE id = :'rt_b')
+  AND NOT EXISTS (SELECT 1 FROM users WHERE rt_id = :'rt_b')
+  AND NOT EXISTS (SELECT 1 FROM ledger_entries WHERE rt_id = :'rt_b'), 'the RT and its data are gone');
+SELECT pg_temp.expect((SELECT count(*) FROM ledger_entries) = (SELECT entries FROM before_delete), 'other cash books are untouched');
+SELECT pg_temp.denied('DELETE FROM ledger_entries', 'ledger_entries cannot be updated or deleted');
+
 ROLLBACK;

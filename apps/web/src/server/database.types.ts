@@ -379,6 +379,9 @@ isOneToOne: false
 "superadmin_create_rt":
 { Args: { "p_actor": string,"p_block": string,"p_name": string,"p_number": string,"p_phone": string,"p_pin_hash": string,"p_position": Database["public"]['Enums']["Position"],"p_rt_name": string }; Returns: string
                            },
+"superadmin_delete_rt":
+{ Args: { "p_actor": string,"p_name": string,"p_rt": string }; Returns: Json
+                           },
 "superadmin_reset_pin":
 { Args: { "p_actor": string,"p_pin_hash": string,"p_user": string }; Returns: undefined
                            },

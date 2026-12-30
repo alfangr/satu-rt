@@ -28,6 +28,10 @@ http.createServer((q, r) => {
         r.writeHead(200, { ...cors, 'content-type': f.type });
         return r.end(f.body);
       }
+      if (q.method === 'DELETE' && (m = path.match(/^\/object\/([^/]+)$/))) {
+        for (const name of JSON.parse(Buffer.concat(chunks).toString()).prefixes) files.delete(`${m[1]}/${name}`);
+        return json(r, 200, []);
+      }
       json(r, 404, { message: 'unknown storage route ' + path });
     });
     return;

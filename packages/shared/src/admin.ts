@@ -68,6 +68,8 @@ export const newRtSchema = z
   })
   .refine((value) => !value.block === !value.number, { path: ['number'], message: 'Isi blok dan nomor, atau kosongkan keduanya' });
 export const rtStatusSchema = z.object({ isActive: z.boolean() });
+/** The name is typed again, so an RT is not removed by a stray tap. */
+export const deleteRtSchema = z.object({ name: z.string().min(1) });
 export const positionSchema = z.object({ position: z.enum(positions) });
 
 export type NewRtInput = z.infer<typeof newRtSchema>;

@@ -208,6 +208,8 @@ Rules added in stage 10, enforced in the database:
 - Resetting another admin's PIN also needs the chair, because it hands over the account.
 - Admin writes take the RT from the acting admin. `payable_months` and `cash_month` require it as an argument.
 
+The superadmin can delete a switched off RT after typing its name. This removes all of its data and cannot be undone.
+
 ### Stages
 
 | Stage | Result | Checks before reporting |

@@ -82,6 +82,8 @@ const cases: Record<string, (() => Promise<unknown>) | string> = {
   'POST /api/superadmin/rts': async () => expect(await send('chair', 'POST', '/api/superadmin/rts', {})).toBe(403),
   'PATCH /api/superadmin/rts/[id]': async () =>
     expect(await send('chair', 'PATCH', '/api/superadmin/rts/20000000-0000-4000-8000-000000000001', { isActive: false })).toBe(403),
+  'DELETE /api/superadmin/rts/[id]': async () =>
+    expect(await send('chair', 'DELETE', '/api/superadmin/rts/20000000-0000-4000-8000-000000000001', { name: 'RT Y' })).toBe(403),
   'PATCH /api/superadmin/admins/[id]': async () =>
     expect(await send('chair', 'PATCH', `/api/superadmin/admins/20000000-0000-4000-8000-00000000000a`, { position: 'OFFICER' })).toBe(403),
   'POST /api/superadmin/admins/[id]/reset-pin': async () =>

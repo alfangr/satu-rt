@@ -14,6 +14,7 @@ const positionOptions = positions.map((value) => ({ value, label: positionLabels
 type Open =
   | { kind: 'new' }
   | { kind: 'status'; rt: Rt }
+  | { kind: 'delete'; rt: Rt }
   | { kind: 'position'; admin: RtAdmin }
   | { kind: 'reset'; admin: RtAdmin }
   | { kind: 'pin'; name: string; pin: string };
@@ -59,6 +60,43 @@ function NewRtForm({ onClose, onSaved }: { onClose: () => void; onSaved: (name: 
         <FormError>{errors.form}</FormError>
         <Button type="submit" size="lg" block loading={loading} disabled={!online}>
           Simpan
+        </Button>
+      </form>
+    </Dialog>
+  );
+}
+
+function DeleteForm({ rt, onClose, onDeleted }: { rt: Rt; onClose: () => void; onDeleted: () => void }) {
+  const online = useOnline();
+  const [name, setName] = useState('');
+  const [error, setError] = useState<string>();
+  const [loading, setLoading] = useState(false);
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    setLoading(true);
+    const result = await api(`/superadmin/rts/${rt.id}`, { name }, 'DELETE');
+    if (!result.code) return onDeleted();
+    setLoading(false);
+    setError(errorMessages[result.code]);
+  }
+
+  return (
+    <Dialog open onClose={onClose} title={`Hapus ${rt.name}?`}>
+      <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+        <p className="rounded-control bg-overdue-bg px-3 py-2 text-overdue">
+          Semua rumah, warga, tagihan, pembayaran, kas, dan kuitansi RT ini hilang dan tidak bisa dikembalikan.
+        </p>
+        <Input
+          label="Ketik nama RT untuk konfirmasi"
+          hint={rt.name}
+          autoComplete="off"
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+        />
+        <FormError>{error}</FormError>
+        <Button type="submit" variant="danger" size="lg" block loading={loading} disabled={name !== rt.name || !online}>
+          Hapus permanen
         </Button>
       </form>
     </Dialog>
@@ -140,9 +178,16 @@ export default function RtsPage() {
           key={rt.id}
           title={rt.isActive ? rt.name : `${rt.name} (nonaktif)`}
           aside={
-            <Button variant="secondary" onClick={() => setOpen({ kind: 'status', rt })}>
-              {rt.isActive ? 'Nonaktifkan' : 'Aktifkan'}
-            </Button>
+            <span className="flex gap-2">
+              {!rt.isActive && (
+                <Button variant="danger" onClick={() => setOpen({ kind: 'delete', rt })}>
+                  Hapus
+                </Button>
+              )}
+              <Button variant="secondary" onClick={() => setOpen({ kind: 'status', rt })}>
+                {rt.isActive ? 'Nonaktifkan' : 'Aktifkan'}
+              </Button>
+            </span>
           }
         >
           {!rt.admins.some((admin) => admin.position === 'CHAIR') && (
@@ -196,6 +241,17 @@ export default function RtsPage() {
           onSaved={() => {
             close();
             toast.success('Jabatan disimpan');
+            void reload();
+          }}
+        />
+      )}
+      {open?.kind === 'delete' && (
+        <DeleteForm
+          rt={open.rt}
+          onClose={close}
+          onDeleted={() => {
+            close();
+            toast.success('RT dihapus');
             void reload();
           }}
         />

@@ -58,7 +58,7 @@ describe('API access', () => {
 
   it('keeps superadmin routes to the superadmin', async () => {
     const owner = routes.filter((route) => route.path.startsWith('/api/superadmin/'));
-    expect(owner).toHaveLength(5);
+    expect(owner).toHaveLength(6);
     for (const role of ['RESIDENT', 'ADMIN'] as const) {
       mocks.user!.role = role;
       for (const route of owner) expect((await call(route, await session())).status, `${role} ${name(route)}`).toBe(403);

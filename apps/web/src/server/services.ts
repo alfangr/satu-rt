@@ -23,6 +23,7 @@ function create() {
   const paymentsRepository = new PaymentsRepository(supabase);
   return {
     sessions: new SessionService(),
+    storage,
     users,
     auth: new AuthService(users),
     adminRepository,

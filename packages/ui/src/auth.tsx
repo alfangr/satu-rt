@@ -29,6 +29,7 @@ export async function api<T>(path: string, body?: unknown, method = body ? 'POST
 
 export const errorMessages: Record<ErrorCode | 'NETWORK', string> = {
   NOT_FOUND: 'Data tidak ditemukan.',
+  RT_ACTIVE: 'Nonaktifkan RT dulu sebelum menghapus.',
   ALREADY_REVERSED: 'Transaksi ini sudah dibatalkan.',
   OPENING_EXISTS: 'Saldo awal sudah ada. Batalkan dulu jika ingin menggantinya.',
   FUTURE_DATE: 'Tanggal tidak boleh setelah hari ini.',
