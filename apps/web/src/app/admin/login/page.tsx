@@ -7,8 +7,9 @@ export default function LoginPage() {
   const router = useRouter();
   return (
     <LoginForm
+      audience="admin"
       title="Masuk sebagai pengurus"
-      description="Periksa bukti bayar, catat uang tunai, dan lihat rumah yang belum membayar."
+      description="Pakai nomor HP dan PIN akun pengurus Anda."
       onSignedIn={(user) => router.replace(user.mustChangePin ? '/admin/change-pin' : '/admin')}
     />
   );

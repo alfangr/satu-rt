@@ -2,6 +2,7 @@
 
 import { InstallGuide } from './pwa';
 import { changePinSchema, loginSchema, type ErrorCode, type Role, type SessionUser } from '@satu-rt/shared';
+import { Banknote, House, ReceiptText } from 'lucide-react';
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Brand } from './brand';
 import { Button } from './button';
@@ -56,8 +57,61 @@ export const errorMessages: Record<ErrorCode | 'NETWORK', string> = {
   NETWORK: 'Tidak bisa terhubung. Periksa internet, lalu coba lagi.',
 };
 
-/** Sign-in screens: the picture above the card on phones, behind it on wider screens. */
-function FormShell({ title, description, children }: { title: string; description: string; children: ReactNode }) {
+/** Who the sign-in screen is for. Residents and admins must be able to tell them apart at a glance. */
+type Audience = 'resident' | 'admin';
+
+const adminTasks = [
+  { Icon: ReceiptText, text: 'Periksa bukti bayar warga' },
+  { Icon: Banknote, text: 'Catat uang masuk dan keluar' },
+  { Icon: House, text: 'Lihat rumah yang belum membayar' },
+];
+
+/** Admins: a work desk in the sidebar green, beside the form on wide screens and above it on phones. */
+function AdminShell({ title, description, children }: { title: string; description: string; children: ReactNode }) {
+  return (
+    <>
+      <OfflineNotice />
+      <main className="flex min-h-dvh flex-col bg-surface lg:flex-row">
+        <div className="flex flex-col gap-10 bg-primary px-5 py-6 text-surface lg:w-[44%] lg:p-12">
+          <div className="flex items-center justify-between gap-3">
+            <Brand inverted />
+            <span className="rounded-full border border-surface/40 px-3 py-1 font-semibold">Pengurus</span>
+          </div>
+          <div className="hidden flex-1 flex-col justify-center gap-8 lg:flex">
+            <p className="max-w-sm text-3xl font-bold text-balance">Ruang kerja pengurus RT</p>
+            <ul className="flex flex-col gap-5">
+              {adminTasks.map(({ Icon, text }) => (
+                <li key={text} className="flex items-center gap-4 text-lg">
+                  <span className="inline-flex size-11 items-center justify-center rounded-control bg-primary-pressed">
+                    <Icon aria-hidden className="size-5" />
+                  </span>
+                  {text}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        <div className="flex flex-1 flex-col items-center px-5 py-8 lg:justify-center lg:p-12">
+          <div className="flex w-full max-w-[400px] flex-col gap-5">
+            <div>
+              <h1 className="text-2xl font-bold text-balance">{title}</h1>
+              <p className="text-muted">{description}</p>
+            </div>
+            {children}
+            <a href="/login" className="inline-flex min-h-11 items-center self-start font-semibold text-primary underline">
+              Bukan pengurus? Masuk sebagai warga
+            </a>
+          </div>
+        </div>
+      </main>
+    </>
+  );
+}
+
+/** Sign-in screens. Residents: the picture above the card on phones, behind it on wider screens. */
+function FormShell({ audience, ...props }: { audience: Audience; title: string; description: string; children: ReactNode }) {
+  if (audience === 'admin') return <AdminShell {...props} />;
+  const { title, description, children } = props;
   return (
     <>
       <OfflineNotice />
@@ -77,10 +131,12 @@ function FormShell({ title, description, children }: { title: string; descriptio
 }
 
 export function LoginForm({
+  audience = 'resident',
   title,
   description,
   onSignedIn,
 }: {
+  audience?: Audience;
   title: string;
   description: string;
   onSignedIn: (user: SessionUser) => void;
@@ -108,7 +164,7 @@ export function LoginForm({
   }
 
   return (
-    <FormShell title={title} description={description}>
+    <FormShell audience={audience} title={title} description={description}>
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
         <Input
           label="Nomor HP"
@@ -136,10 +192,12 @@ export function LoginForm({
 }
 
 export function ChangePinForm({
+  audience = 'resident',
   required,
   onDone,
   onCancel,
 }: {
+  audience?: Audience;
   required: boolean;
   onDone: () => void;
   onCancel: () => void;
@@ -169,6 +227,7 @@ export function ChangePinForm({
 
   return (
     <FormShell
+      audience={audience}
       title="Ganti PIN"
       description={required ? 'Ganti PIN awal sebelum melanjutkan.' : 'Buat PIN 6 angka yang mudah Anda ingat.'}
     >

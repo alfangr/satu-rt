@@ -30,6 +30,7 @@ export default function ChangePinPage() {
   }
   return (
     <ChangePinForm
+      audience="admin"
       required={user.mustChangePin}
       onDone={() => {
         toast.success('PIN berhasil diganti');
