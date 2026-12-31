@@ -13,6 +13,7 @@ describe('CctvService', () => {
     const service = new CctvService(repository(), env, request);
     await service.stream('rt', 'camera');
     await expect(service.stream('rt', 'camera')).resolves.toEqual({
+      type: 'ezviz',
       accessToken: 'at.1',
       url: 'ezopen://open.ezviz.com/ABC123456/1.live',
       domain: 'https://isgpopen.ezvizlife.com',
@@ -23,6 +24,13 @@ describe('CctvService', () => {
   it('puts the verification code of an encrypted camera in the address', async () => {
     const service = new CctvService(repository({ ...camera, verifyCode: 'ABCDEF' }), env, ezviz(issued));
     expect((await service.stream('rt', 'camera')).url).toBe('ezopen://ABCDEF@open.ezviz.com/ABC123456/1.live');
+  });
+
+  it('plays a link without EZVIZ or its keys', async () => {
+    const request = ezviz(issued);
+    const service = new CctvService(repository({ ...camera, serial: 'https://youtu.be/dQw4w9WgXcQ' }), {}, request);
+    await expect(service.stream('rt', 'camera')).resolves.toMatchObject({ type: 'youtube' });
+    expect(request).not.toHaveBeenCalled();
   });
 
   it('asks nothing of EZVIZ for a camera of another RT', async () => {

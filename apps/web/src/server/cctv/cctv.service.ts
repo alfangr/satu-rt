@@ -1,4 +1,4 @@
-import type { CameraStream } from '@satu-rt/shared';
+import { cameraSource, type CameraStream } from '@satu-rt/shared';
 import { AppError } from '../database.error';
 import { HttpStatus } from '../http-status';
 import type { CctvRepository } from './cctv.repository';
@@ -29,9 +29,17 @@ export class CctvService {
   async stream(rtId: string, cameraId: string): Promise<CameraStream> {
     const camera = await this.repository.find(rtId, cameraId);
     if (!camera) throw new AppError('NOT_FOUND', HttpStatus.NOT_FOUND);
+    // The column holds an EZVIZ serial number or a link. A link is played as it is, never fetched here.
+    const source = cameraSource(camera.serial);
+    if (!source) throw unavailable();
+    if (source.type === 'hls') return { type: 'hls', url: source.url };
+    if (source.type === 'youtube') {
+      return { type: 'youtube', url: `https://www.youtube-nocookie.com/embed/${source.videoId}?autoplay=1&mute=1&playsinline=1` };
+    }
     const token = await this.accessToken();
     const code = camera.verifyCode ? `${camera.verifyCode}@` : '';
-    return { accessToken: token.value, url: `ezopen://${code}open.ezviz.com/${camera.serial}/1.live`, domain: token.domain };
+    const url = `ezopen://${code}open.ezviz.com/${source.serial}/1.live`;
+    return { type: 'ezviz', accessToken: token.value, url, domain: token.domain };
   }
 
   /** A token lasts for days, and EZVIZ limits how often one may be asked for. */

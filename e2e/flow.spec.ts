@@ -237,7 +237,7 @@ test('a camera added by an admin appears in the resident menu', async () => {
   await page.goto(`${admin}/cctv`);
   await page.getByRole('button', { name: 'Tambah kamera' }).click();
   await page.getByLabel('Nama lokasi').fill('Pos satpam');
-  await page.getByLabel('Nomor seri').fill('abc123456');
+  await page.getByLabel('Nomor seri Ezviz atau link video').fill('abc123456');
   await page.getByRole('button', { name: 'Simpan' }).click();
   await expect(page.getByText('Nomor seri ABC123456')).toBeVisible();
   await page.screenshot({ path: 'test-results/shots/admin-cctv.png', fullPage: true });

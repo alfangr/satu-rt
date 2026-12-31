@@ -1,6 +1,6 @@
 'use client';
 
-import { newCameraSchema, type AdminCamera } from '@satu-rt/shared';
+import { cameraSource, newCameraSchema, type AdminCamera } from '@satu-rt/shared';
 import {
   api, Button, ConfirmDialog, Dialog, EmptyState, ErrorState, errorMessages, Input, List, ListItem, ListSkeleton, useOnline,
   useResource, useToast,
@@ -44,8 +44,8 @@ function CameraForm({ onClose, onSaved }: { onClose: () => void; onSaved: () => 
     <Dialog open onClose={onClose} title="Tambah kamera">
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
         {field('name', 'Nama lokasi', 'Contoh: Pos satpam')}
-        {field('serial', 'Nomor seri', 'Lihat di aplikasi Ezviz atau stiker kamera.')}
-        {field('verifyCode', 'Kode verifikasi', 'Isi hanya jika enkripsi video aktif.')}
+        {field('serial', 'Nomor seri Ezviz atau link video', 'Link .m3u8 atau YouTube, diawali https://')}
+        {field('verifyCode', 'Kode verifikasi', 'Hanya untuk Ezviz dengan enkripsi video aktif.')}
         <FormError>{errors.form}</FormError>
         <Button type="submit" size="lg" block loading={loading} disabled={!online}>
           Simpan
@@ -107,7 +107,11 @@ export default function AdminCctvPage() {
               <ListItem
                 key={camera.id}
                 title={camera.name}
-                description={`Nomor seri ${camera.serial}${camera.hasCode ? ', terenkripsi' : ''}`}
+                description={
+                  cameraSource(camera.serial)?.type === 'ezviz'
+                    ? `Nomor seri ${camera.serial}${camera.hasCode ? ', terenkripsi' : ''}`
+                    : <span className="break-all">{camera.serial}</span>
+                }
                 trailing={
                   <span className="flex gap-2">
                     <Button variant="secondary" onClick={() => setWatching(camera.id)}>

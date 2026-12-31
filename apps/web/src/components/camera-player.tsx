@@ -27,7 +27,7 @@ const controls = (touch: boolean): PlayerTheme => ({
   },
 });
 
-function Screen({ stream, onFail }: { stream: CameraStream; onFail: () => void }) {
+function EzvizScreen({ stream, onFail }: { stream: Extract<CameraStream, { type: 'ezviz' }>; onFail: () => void }) {
   const box = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -66,6 +66,56 @@ function Screen({ stream, onFail }: { stream: CameraStream; onFail: () => void }
       <div id="camera-screen" />
     </div>
   );
+}
+
+/** A plain HLS link. Safari plays it by itself, other browsers through hls.js. */
+function HlsScreen({ url, onFail }: { url: string; onFail: () => void }) {
+  const video = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const element = video.current!;
+    let hls: { destroy(): void } | undefined;
+    let closed = false;
+    void import('hls.js').then(({ default: Hls }) => {
+      if (closed) return;
+      if (!Hls.isSupported()) {
+        element.src = url;
+        return;
+      }
+      const player = new Hls();
+      player.on(Hls.Events.ERROR, (_, error) => {
+        if (error.fatal) onFail();
+      });
+      player.loadSource(url);
+      player.attachMedia(element);
+      hls = player;
+    }, onFail);
+    return () => {
+      closed = true;
+      hls?.destroy();
+      element.removeAttribute('src');
+      element.load();
+    };
+  }, [url, onFail]);
+
+  // Muted, so it may start by itself. The controls let the viewer turn sound on.
+  return <video ref={video} className="aspect-video w-full rounded-control bg-text" controls autoPlay muted playsInline onError={onFail} />;
+}
+
+function Screen({ stream, onFail }: { stream: CameraStream; onFail: () => void }) {
+  if (stream.type === 'hls') return <HlsScreen url={stream.url} onFail={onFail} />;
+  if (stream.type === 'youtube') {
+    return (
+      <iframe
+        src={stream.url}
+        title="Video kamera"
+        className="aspect-video w-full rounded-control"
+        allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+        referrerPolicy="strict-origin-when-cross-origin"
+      />
+    );
+  }
+  return <EzvizScreen stream={stream} onFail={onFail} />;
 }
 
 /** Give it `key={cameraId}`, so choosing another camera starts over. */
