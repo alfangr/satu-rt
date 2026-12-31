@@ -7,6 +7,8 @@ dist/
 !.env.example
 *.tsbuildinfo
 next-env.d.ts
+# Copied from ezuikit-js before dev and build.
+apps/web/public/ezuikit_static/
 supabase/.temp/
 .DS_Store
 

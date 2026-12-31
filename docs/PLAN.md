@@ -222,3 +222,7 @@ The live app and database are changed together at the end, after a backup. Apply
 break the running app.
 The superadmin has routes under `/api/superadmin` only; every RT data route refuses that role.
 The upgrade steps for the live installation are in `docs/DEPLOY.md`.
+
+## 7. CCTV of public areas (requested 2026-12-31)
+
+Admins list cameras (name, serial number, optional verification code) on `/admin/cctv`; residents of that RT watch them on `/cctv`. Video goes from EZVIZ to the browser through their web player, so nothing is stored here. Playback stops after three minutes, and pauses while the page is hidden, to spare the shared bandwidth. All RTs use the one EZVIZ account in the environment, whose token opens every camera of it, so that account must hold public area cameras only.

@@ -26,7 +26,7 @@ type Who = 'chair' | 'officer' | 'resident' | 'other' | 'otherResident';
 const as = {} as Record<Who, APIRequestContext>;
 const theirs = {} as {
   bills: string[]; arrear: string; pending: string; paid: string; entries: string[]; attachment: string;
-  qris: string; proof: string; expense: string; before: unknown;
+  qris: string; camera: string; proof: string; expense: string; before: unknown;
 };
 
 async function signIn(phone: string) {
@@ -59,7 +59,7 @@ async function upload(who: Who, url: string, contentType: string) {
 const snapshot = async () => {
   const urls = [
     '/api/admin/houses', '/api/admin/bills?year=2020', '/api/admin/bills/overdue', '/api/admin/payments', '/api/cash',
-    '/api/admin/settings', `/api/admin/houses/${y.house}/payments`,
+    '/api/admin/settings', '/api/admin/cameras', `/api/admin/houses/${y.house}/payments`,
   ];
   return Promise.all(urls.map((url) => get('other', url)));
 };
@@ -130,6 +130,22 @@ const cases: Record<string, (() => Promise<unknown>) | string> = {
     const path = await upload('resident', '/api/payments/upload-url', 'image/png');
     expect(path.startsWith(`10000000-0000-4000-8000-000000000001/${xHouse}/`)).toBe(true);
   },
+  'GET /api/cameras': async () => {
+    expect(await get('resident', '/api/cameras')).toEqual([]);
+    expect(await get('chair', '/api/cameras')).toEqual([]);
+  },
+  'GET /api/cameras/[id]/stream': async () => {
+    // The owner gets past the check, and only then meets the missing EZVIZ settings of this test stack.
+    expect(await send('other', 'GET', `/api/cameras/${theirs.camera}/stream`)).toBe(503);
+    for (const who of ['chair', 'resident'] as const) {
+      expect(await send(who, 'GET', `/api/cameras/${theirs.camera}/stream`)).toBe(404);
+    }
+  },
+  'GET /api/admin/cameras': async () => expect(await get('chair', '/api/admin/cameras')).toEqual([]),
+  'POST /api/admin/cameras': async () =>
+    expect(await send('chair', 'POST', '/api/admin/cameras', { name: 'Intruder', serial: 'YCAMERA01' })).toBe(409),
+  'DELETE /api/admin/cameras/[id]': async () =>
+    expect(await send('chair', 'DELETE', `/api/admin/cameras/${theirs.camera}`)).toBe(404),
   'GET /api/admin/activity': async () => none(await get('chair', '/api/admin/activity')),
   'GET /api/admin/bills': async () => {
     none(await get('chair', '/api/admin/bills?year=2020'));
@@ -219,6 +235,8 @@ test.beforeAll(async () => {
   // Real files of RT Y, used by RT Y itself first so that they are known to be valid.
   theirs.qris = await upload('other', '/api/admin/settings/qris-upload-url', 'image/png');
   expect(await send('other', 'PUT', '/api/admin/settings/qris', { path: theirs.qris })).toBe(204);
+  const camera = await as.other.post('/api/admin/cameras', { data: { name: 'Pos Y', serial: 'YCAMERA01' } });
+  theirs.camera = (await camera.json()).id;
   theirs.proof = await upload('otherResident', '/api/payments/upload-url', 'image/png');
   theirs.attachment = await upload('other', '/api/admin/cash/upload-url', 'application/pdf');
   const data = { ...cashEntry, idempotencyKey: randomUUID(), attachmentPath: theirs.attachment };

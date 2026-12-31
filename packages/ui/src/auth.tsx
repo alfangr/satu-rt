@@ -30,6 +30,8 @@ export async function api<T>(path: string, body?: unknown, method = body ? 'POST
 
 export const errorMessages: Record<ErrorCode | 'NETWORK', string> = {
   NOT_FOUND: 'Data tidak ditemukan.',
+  DUPLICATE_CAMERA: 'Kamera dengan nomor seri ini sudah terdaftar.',
+  CAMERA_UNAVAILABLE: 'Kamera belum bisa diputar. Coba lagi nanti.',
   RT_ACTIVE: 'Nonaktifkan RT dulu sebelum menghapus.',
   ALREADY_REVERSED: 'Transaksi ini sudah dibatalkan.',
   OPENING_EXISTS: 'Saldo awal sudah ada. Batalkan dulu jika ingin menggantinya.',

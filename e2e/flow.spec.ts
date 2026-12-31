@@ -231,6 +231,29 @@ test('an admin reads who did what', async () => {
   expect(await status(pages.resident!, '/api/admin/activity')).toBe(403);
 });
 
+test('a camera added by an admin appears in the resident menu', async () => {
+  const page = pages.admin!;
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(`${admin}/cctv`);
+  await page.getByRole('button', { name: 'Tambah kamera' }).click();
+  await page.getByLabel('Nama lokasi').fill('Pos satpam');
+  await page.getByLabel('Nomor seri').fill('abc123456');
+  await page.getByRole('button', { name: 'Simpan' }).click();
+  await expect(page.getByText('Nomor seri ABC123456')).toBeVisible();
+  await page.screenshot({ path: 'test-results/shots/admin-cctv.png', fullPage: true });
+
+  const resident = pages.resident!;
+  await resident.goto('http://localhost:3100/');
+  await resident.getByRole('navigation', { name: 'Menu utama' }).getByRole('link', { name: 'CCTV' }).click();
+  await resident.getByRole('button', { name: /Pos satpam/ }).click();
+  // The test stack has no EZVIZ keys, so the page says the camera cannot play.
+  await expect(resident.getByText('Kamera belum bisa diputar. Coba lagi nanti.')).toBeVisible();
+  await resident.screenshot({ path: 'test-results/shots/resident-cctv.png' });
+  await resident.getByRole('button', { name: 'Tutup video' }).click();
+  await expect(resident.getByText('Pilih lokasi untuk menonton.')).toBeVisible();
+  expect(await status(resident, '/api/admin/cameras')).toBe(403);
+});
+
 test('an admin moves between the dashboard and the resident view', async () => {
   const page = pages.admin!;
   await page.setViewportSize({ width: 1280, height: 800 });

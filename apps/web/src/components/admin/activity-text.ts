@@ -44,6 +44,10 @@ export function activityTitle({ action, entity, count, subjects }: ActivityEntry
       return 'Mengubah pengaturan iuran';
     case 'settings UPDATE_QRIS':
       return 'Mengganti gambar QRIS';
+    case 'camera CREATE':
+      return 'Menambah kamera';
+    case 'camera DELETE':
+      return 'Menghapus kamera';
     case 'rt CREATE':
       return 'Mendaftarkan RT';
     case 'rt UPDATE':

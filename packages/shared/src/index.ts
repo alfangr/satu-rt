@@ -8,3 +8,4 @@ export * from './payment.js';
 export * from './cash.js';
 export * from './import.js';
 export * from './activity.js';
+export * from './camera.js';

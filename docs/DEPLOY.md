@@ -38,7 +38,11 @@ Everyone stays signed in, and files uploaded earlier remain readable.
 
 ### Later database changes
 
-Run a new migration in the SQL Editor first, then deploy. `20261231000000_admin_own_house.sql` adds the "Rumah saya" card on the settings page. `20270101000000_extra_dues.sql` adds extra dues and bills for many houses at once; deploy right after running it. `20270102000000_import_residents.sql` adds the Excel import of residents. `20270103000000_delete_rt.sql` lets the superadmin delete a switched off RT. `20270104000000_bills_many_months.sql` lets admins add bills for several months at once; the bill form cannot save until it has run.
+Run a new migration in the SQL Editor first, then deploy. `20261231000000_admin_own_house.sql` adds the "Rumah saya" card on the settings page. `20270101000000_extra_dues.sql` adds extra dues and bills for many houses at once; deploy right after running it. `20270102000000_import_residents.sql` adds the Excel import of residents. `20270103000000_delete_rt.sql` lets the superadmin delete a switched off RT. `20270104000000_bills_many_months.sql` lets admins add bills for several months at once; the bill form cannot save until it has run. `20270105000000_cameras.sql` adds the CCTV pages.
+
+### CCTV
+
+Live video comes from the EZVIZ developer platform. Set `EZVIZ_APP_KEY` and `EZVIZ_APP_SECRET` (and `EZVIZ_API_DOMAIN` if the developer account is not in the Singapore region). Without them the camera list works but no video plays. The player's video decoder is copied from the `ezuikit-js` package into `public/ezuikit_static` before `dev` and `build`, because the default download from China can take many minutes. The access token sent to the browser opens every camera of that EZVIZ account, so before going live use a separate account that holds public area cameras only.
 
 ## 2. Push to a private GitHub repository
 

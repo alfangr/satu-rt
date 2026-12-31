@@ -51,6 +51,18 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"cameras": {
+                  Row: {
+                    "created_at": string,"id": string,"name": string,"rt_id": string,"serial": string,"verify_code": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"name": string,"rt_id": string,"serial": string,"verify_code"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"name"?: string,"rt_id"?: string,"serial"?: string,"verify_code"?: string | null
+                  }
+                  Relationships: []
                 },"houses": {
                   Row: {
                     "block": string,"id": string,"is_active": boolean,"number": string,"rt_id": string
@@ -307,6 +319,12 @@ isOneToOne: false
           Functions: {
             "add_cash_entry":
 { Args: { "p_actor": string,"p_amount": number,"p_attachment_path": string,"p_category": string,"p_date": string,"p_description": string,"p_key": string,"p_today": string,"p_type": Database["public"]['Enums']["LedgerType"] }; Returns: string
+                           },
+"admin_add_camera":
+{ Args: { "p_actor": string,"p_name": string,"p_serial": string,"p_verify_code": string }; Returns: string
+                           },
+"admin_delete_camera":
+{ Args: { "p_actor": string,"p_id": string }; Returns: undefined
                            },
 "admin_add_bill":
 { Args: { "p_actor": string,"p_amount": number,"p_house_id": string,"p_period": string }; Returns: string

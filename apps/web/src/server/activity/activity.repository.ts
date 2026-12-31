@@ -27,7 +27,7 @@ export class ActivityRepository {
     if (filter === 'cash') query = query.eq('entity', 'ledger_entry');
     if (filter === 'bills') query = query.eq('entity', 'bill');
     if (filter === 'people') query = query.in('entity', ['house', 'user']).not('action', 'in', `(${signIns.join(',')})`);
-    if (filter === 'settings') query = query.in('entity', ['settings', 'rt']);
+    if (filter === 'settings') query = query.in('entity', ['settings', 'rt', 'camera']);
     if (filter === 'login') query = query.in('action', signIns);
     if (before) query = query.lt('created_at', before);
     const rows = unwrap(await query.order('created_at', { ascending: false }).order('id').limit(limit));

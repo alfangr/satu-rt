@@ -6,6 +6,8 @@ import { SessionService } from './auth/session';
 import { BillingRepository } from './billing/billing.repository';
 import { BillingService } from './billing/billing.service';
 import { CashRepository } from './cash/cash.repository';
+import { CctvRepository } from './cctv/cctv.repository';
+import { CctvService } from './cctv/cctv.service';
 import { CashService } from './cash/cash.service';
 import { PaymentsRepository } from './payments/payments.repository';
 import { PaymentsService } from './payments/payments.service';
@@ -23,6 +25,7 @@ function create() {
   const adminRepository = new AdminRepository(supabase);
   const billingRepository = new BillingRepository(supabase);
   const paymentsRepository = new PaymentsRepository(supabase);
+  const cameras = new CctvRepository(supabase);
   return {
     sessions: new SessionService(),
     storage,
@@ -36,6 +39,8 @@ function create() {
     paymentsRepository,
     payments: new PaymentsService(paymentsRepository, storage),
     cash: new CashService(new CashRepository(supabase), storage),
+    cameras,
+    cctv: new CctvService(cameras),
     activity: new ActivityService(new ActivityRepository(supabase)),
     receipts: new ReceiptsService(new ReceiptsRepository(supabase)),
   };
