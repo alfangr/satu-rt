@@ -47,6 +47,20 @@ export const newCameraSchema = z.object({
 });
 export type NewCameraInput = z.infer<typeof newCameraSchema>;
 
+const key = (label: string) =>
+  z.string().trim().regex(/^[A-Za-z0-9]{16,64}$/, `Salin ${label} utuh dari konsol Ezviz.`);
+
+export const ezvizAccountSchema = z.object({
+  appKey: key('AppKey'),
+  appSecret: key('AppSecret'),
+});
+export type EzvizAccountInput = z.infer<typeof ezvizAccountSchema>;
+/** What the admin page shows. The secret is never sent back. */
+export type EzvizAccount = { appKey: string };
+
+/** A camera found in the EZVIZ account of the RT, ready to be added. */
+export type EzvizCamera = { serial: string; name: string; online: boolean; encrypted: boolean };
+
 /** What residents see of a camera. */
 export type Camera = { id: string; name: string };
 /** The admin list. The verification code itself is never sent back. */

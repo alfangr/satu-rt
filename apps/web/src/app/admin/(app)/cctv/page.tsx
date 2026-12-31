@@ -1,62 +1,18 @@
 'use client';
 
-import { cameraSource, newCameraSchema, type AdminCamera } from '@satu-rt/shared';
+import { cameraSource, type AdminCamera, type EzvizAccount } from '@satu-rt/shared';
 import {
-  api, Button, ConfirmDialog, Dialog, EmptyState, ErrorState, errorMessages, Input, List, ListItem, ListSkeleton, useOnline,
-  useResource, useToast,
+  api, Button, ConfirmDialog, EmptyState, ErrorState, errorMessages, List, ListItem, ListSkeleton, useResource, useToast,
 } from '@satu-rt/ui';
-import { useState, type FormEvent } from 'react';
-import { fieldErrors, FormError } from '@/components/admin/forms';
+import { useState } from 'react';
+import { AddCameraDialog } from '@/components/admin/add-camera';
+import { EzvizAccountLine } from '@/components/admin/ezviz-account';
 import { PageHeader, Panel } from '@/components/admin/layout-parts';
 import { CameraPlayer } from '@/components/camera-player';
 
-const empty = { name: '', serial: '', verifyCode: '' };
-
-function CameraForm({ onClose, onSaved }: { onClose: () => void; onSaved: () => void }) {
-  const online = useOnline();
-  const [form, setForm] = useState(empty);
-  const [errors, setErrors] = useState<Record<string, string | undefined>>({});
-  const [loading, setLoading] = useState(false);
-  const field = (name: keyof typeof empty, label: string, hint: string) => (
-    <Input
-      label={label}
-      hint={hint}
-      autoComplete="off"
-      value={form[name]}
-      error={errors[name]}
-      onChange={(event) => setForm({ ...form, [name]: event.target.value })}
-    />
-  );
-
-  async function submit(event: FormEvent) {
-    event.preventDefault();
-    const input = newCameraSchema.safeParse(form);
-    if (!input.success) return setErrors(fieldErrors(input.error.issues));
-    setErrors({});
-    setLoading(true);
-    const result = await api('/admin/cameras', form);
-    if (!result.code) return onSaved();
-    setLoading(false);
-    setErrors({ form: errorMessages[result.code] });
-  }
-
-  return (
-    <Dialog open onClose={onClose} title="Tambah kamera">
-      <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-        {field('name', 'Nama lokasi', 'Contoh: Pos satpam')}
-        {field('serial', 'Nomor seri Ezviz atau link video', 'Link .m3u8 atau YouTube, diawali https://')}
-        {field('verifyCode', 'Kode verifikasi', 'Hanya untuk Ezviz dengan enkripsi video aktif.')}
-        <FormError>{errors.form}</FormError>
-        <Button type="submit" size="lg" block loading={loading} disabled={!online}>
-          Simpan
-        </Button>
-      </form>
-    </Dialog>
-  );
-}
-
 export default function AdminCctvPage() {
   const { data, failed, reload } = useResource<AdminCamera[]>('/admin/cameras');
+  const ezviz = useResource<{ account: EzvizAccount | null }>('/admin/ezviz');
   const toast = useToast();
   const [adding, setAdding] = useState(false);
   const [watching, setWatching] = useState<string>();
@@ -75,14 +31,23 @@ export default function AdminCctvPage() {
   }
 
   const watched = data?.find((camera) => camera.id === watching);
+  const account = ezviz.data?.account;
+  // An EZVIZ camera without an account cannot play, so that is said where the admin will see it.
+  const orphaned = account === null && Boolean(data?.some((camera) => cameraSource(camera.serial)?.type === 'ezviz'));
+  const add = <Button onClick={() => setAdding(true)}>Tambah kamera</Button>;
 
   return (
     <div className="flex flex-col gap-5">
       <PageHeader
         title="CCTV"
         description="Kamera area umum yang bisa ditonton semua warga RT ini."
-        actions={<Button onClick={() => setAdding(true)}>Tambah kamera</Button>}
+        actions={data && data.length > 0 ? add : undefined}
       />
+      {orphaned && (
+        <p role="alert" className="rounded-control bg-overdue-bg px-3 py-2 text-overdue">
+          Akun Ezviz belum terhubung, jadi kameranya belum bisa diputar. Tekan Tambah kamera untuk menghubungkan.
+        </p>
+      )}
       {watched && (
         <Panel
           title={watched.name}
@@ -100,7 +65,11 @@ export default function AdminCctvPage() {
       <Panel>
         {failed && <ErrorState onRetry={reload} />}
         {!data && !failed && <ListSkeleton />}
-        {data?.length === 0 && <EmptyState title="Belum ada kamera" description="Tambahkan kamera area umum, misalnya pos satpam." />}
+        {data?.length === 0 && <EmptyState
+            title="Belum ada kamera"
+            description="Tambahkan kamera area umum, misalnya pos satpam. Anda akan dituntun."
+            action={add}
+          />}
         {data && data.length > 0 && (
           <List label="Daftar kamera">
             {data.map((camera) => (
@@ -127,9 +96,12 @@ export default function AdminCctvPage() {
           </List>
         )}
       </Panel>
+      {account && <EzvizAccountLine account={account} onChanged={() => void ezviz.reload()} />}
       {adding && (
-        <CameraForm
+        <AddCameraDialog
+          added={data ?? []}
           onClose={() => setAdding(false)}
+          onConnected={() => void ezviz.reload()}
           onSaved={() => {
             setAdding(false);
             void reload();

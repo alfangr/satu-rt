@@ -225,6 +225,6 @@ The upgrade steps for the live installation are in `docs/DEPLOY.md`.
 
 ## 7. CCTV of public areas (requested 2026-12-31)
 
-Admins list cameras (name, serial number, optional verification code) on `/admin/cctv`; residents of that RT watch them on `/cctv`. Video goes from EZVIZ to the browser through their web player, so nothing is stored here. Playback stops after three minutes, and pauses while the page is hidden, to spare the shared bandwidth. All RTs use the one EZVIZ account in the environment, whose token opens every camera of it, so that account must hold public area cameras only.
+Admins list cameras (name, serial number, optional verification code) on `/admin/cctv`; residents of that RT watch them on `/cctv`. Video goes from EZVIZ to the browser through their web player, so nothing is stored here. Playback stops after three minutes, and pauses while the page is hidden, to spare the shared bandwidth. Each RT connects its own EZVIZ developer account on the same page; the secret is stored encrypted and never sent back. The access token that viewers receive opens every camera of that account, so it should hold public area cameras only.
 
 Proof of concept (2026-12-31): instead of an EZVIZ serial number a camera may be an https `.m3u8` or YouTube link, stored in the same `serial` column. Anyone holding such a link can watch it outside the app. If this is kept, give the source its own column.

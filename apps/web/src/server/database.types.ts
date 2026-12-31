@@ -63,6 +63,18 @@ isOneToOne: false
                     "created_at"?: string,"id"?: string,"name"?: string,"rt_id"?: string,"serial"?: string,"verify_code"?: string | null
                   }
                   Relationships: []
+                },"ezviz_accounts": {
+                  Row: {
+                    "api_domain": string,"app_key": string,"app_secret": string,"rt_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "api_domain": string,"app_key": string,"app_secret": string,"rt_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "api_domain"?: string,"app_key"?: string,"app_secret"?: string,"rt_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: []
                 },"houses": {
                   Row: {
                     "block": string,"id": string,"is_active": boolean,"number": string,"rt_id": string
@@ -325,6 +337,12 @@ isOneToOne: false
                            },
 "admin_delete_camera":
 { Args: { "p_actor": string,"p_id": string }; Returns: undefined
+                           },
+"admin_save_ezviz":
+{ Args: { "p_actor": string,"p_api_domain": string,"p_app_key": string,"p_app_secret": string }; Returns: undefined
+                           },
+"admin_delete_ezviz":
+{ Args: { "p_actor": string }; Returns: undefined
                            },
 "admin_add_bill":
 { Args: { "p_actor": string,"p_amount": number,"p_house_id": string,"p_period": string }; Returns: string

@@ -8,8 +8,8 @@ cd "$(dirname "$0")/.."
 export SUPABASE_URL=http://127.0.0.1:54331
 export SESSION_SECRET=e2e-only-session-secret-0123456789abcdef
 export CRON_SECRET=e2e-only-cron-secret-0123456789
-# Empty on purpose: the tests must never reach EZVIZ with keys from a local .env file.
-export EZVIZ_APP_KEY= EZVIZ_APP_SECRET=
+# The tests never reach EZVIZ: the fake server answers its token call.
+export EZVIZ_API_OVERRIDE=http://127.0.0.1:54331
 export NEXT_TELEMETRY_DISABLED=1 TURBO_TELEMETRY_DISABLED=1
 JWT_SECRET=e2e-only-jwt-secret-0123456789abcdefgh
 export SUPABASE_SECRET_KEY="$(node -e 'const c=require("node:crypto"),b=(o)=>Buffer.from(JSON.stringify(o)).toString("base64url");const d=b({alg:"HS256",typ:"JWT"})+"."+b({role:"service_role"});process.stdout.write(d+"."+c.createHmac("sha256",process.argv[1]).update(d).digest("base64url"))' "$JWT_SECRET")"

@@ -42,7 +42,7 @@ Run a new migration in the SQL Editor first, then deploy. `20261231000000_admin_
 
 ### CCTV
 
-Live video comes from the EZVIZ developer platform. Set `EZVIZ_APP_KEY` and `EZVIZ_APP_SECRET` (and `EZVIZ_API_DOMAIN` if the developer account is not in the Singapore region). Without them the camera list works but no video plays. The player's video decoder is copied from the `ezuikit-js` package into `public/ezuikit_static` before `dev` and `build`, because the default download from China can take many minutes. The access token sent to the browser opens every camera of that EZVIZ account, so before going live use a separate account that holds public area cameras only.
+Live video comes from the EZVIZ developer platform. Each RT connects its own developer account on `/admin/cctv`, so no EZVIZ environment variable is needed. `20270106000000_ezviz_accounts.sql` adds the table. The AppSecret is stored encrypted with a key derived from `SESSION_SECRET`: the local and live app must use the same value if they share a database, and after changing it every RT enters its keys again. The player's video decoder is copied from the `ezuikit-js` package into `public/ezuikit_static` before `dev` and `build`, because the default download from China can take many minutes.
 
 ## 2. Push to a private GitHub repository
 

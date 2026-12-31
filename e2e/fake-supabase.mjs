@@ -36,6 +36,21 @@ http.createServer((q, r) => {
     });
     return;
   }
+  // EZVIZ too: its token call, so that connecting an account can be tested.
+  if (url.pathname === '/api/lapp/token/get') {
+    let form = '';
+    q.on('data', (c) => (form += c));
+    q.on('end', () => {
+      if (new URLSearchParams(form).get('appKey').startsWith('wrong')) return json(r, 200, { code: '10017', msg: 'appKey does not exist' });
+      json(r, 200, { code: '200', data: { accessToken: 'fake', expireTime: Date.now() + 86_400_000 } });
+    });
+    return;
+  }
+  if (url.pathname === '/api/lapp/camera/list') {
+    q.resume();
+    q.on('end', () => json(r, 200, { code: '200', data: [{ deviceSerial: 'ABC123456', channelName: 'Gerbang', status: 1, isEncrypt: 0 }] }));
+    return;
+  }
   const up = http.request({ host: '127.0.0.1', port: 54330, method: q.method, path: q.url.replace(/^\/rest\/v1/, ''), headers: q.headers }, (s) => { r.writeHead(s.statusCode, s.headers); s.pipe(r); });
   up.on('error', () => { r.writeHead(502); r.end(); });
   q.pipe(up);

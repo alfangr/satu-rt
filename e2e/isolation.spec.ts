@@ -59,7 +59,7 @@ async function upload(who: Who, url: string, contentType: string) {
 const snapshot = async () => {
   const urls = [
     '/api/admin/houses', '/api/admin/bills?year=2020', '/api/admin/bills/overdue', '/api/admin/payments', '/api/cash',
-    '/api/admin/settings', '/api/admin/cameras', `/api/admin/houses/${y.house}/payments`,
+    '/api/admin/settings', '/api/admin/cameras', '/api/admin/ezviz', `/api/admin/houses/${y.house}/payments`,
   ];
   return Promise.all(urls.map((url) => get('other', url)));
 };
@@ -73,6 +73,10 @@ const none = (value: unknown) => {
 };
 const payment = () => ({ count: 1, idempotencyKey: randomUUID() });
 const resident = { name: 'Intruder', phone: '081399999999', role: 'RESIDENT', isActive: true };
+const ezvizKeys = (letter: string) => ({
+  appKey: letter.repeat(32),
+  appSecret: letter.repeat(32),
+});
 const cashEntry = { type: 'EXPENSE', category: 'OTHER', description: 'Sapu', amount: 1000, date: `${month}-01` };
 
 /** A string says why a route has no data of another RT to aim at. */
@@ -135,12 +139,21 @@ const cases: Record<string, (() => Promise<unknown>) | string> = {
     expect(await get('chair', '/api/cameras')).toEqual([]);
   },
   'GET /api/cameras/[id]/stream': async () => {
-    // The owner gets past the check, and only then meets the missing EZVIZ settings of this test stack.
-    expect(await send('other', 'GET', `/api/cameras/${theirs.camera}/stream`)).toBe(503);
+    expect(await send('other', 'GET', `/api/cameras/${theirs.camera}/stream`)).toBe(200);
     for (const who of ['chair', 'resident'] as const) {
       expect(await send(who, 'GET', `/api/cameras/${theirs.camera}/stream`)).toBe(404);
     }
   },
+  'GET /api/admin/ezviz': async () => expect(await get('chair', '/api/admin/ezviz')).toEqual({ account: null }),
+  // RT X saves and removes its own account. The snapshot shows that RT Y keeps its keys.
+  // RT X has no account yet, so it sees no camera of the account of RT Y.
+  'GET /api/admin/ezviz/cameras': async () => {
+    expect(await send('chair', 'GET', '/api/admin/ezviz/cameras')).toBe(503);
+    expect(await get('other', '/api/admin/ezviz/cameras')).toHaveLength(1);
+  },
+  'PUT /api/admin/ezviz': async () =>
+    expect(await send('chair', 'PUT', '/api/admin/ezviz', ezvizKeys('x'))).toBe(204),
+  'DELETE /api/admin/ezviz': async () => expect(await send('chair', 'DELETE', '/api/admin/ezviz')).toBe(204),
   'GET /api/admin/cameras': async () => expect(await get('chair', '/api/admin/cameras')).toEqual([]),
   'POST /api/admin/cameras': async () =>
     expect(await send('chair', 'POST', '/api/admin/cameras', { name: 'Intruder', serial: 'YCAMERA01' })).toBe(409),
@@ -235,6 +248,7 @@ test.beforeAll(async () => {
   // Real files of RT Y, used by RT Y itself first so that they are known to be valid.
   theirs.qris = await upload('other', '/api/admin/settings/qris-upload-url', 'image/png');
   expect(await send('other', 'PUT', '/api/admin/settings/qris', { path: theirs.qris })).toBe(204);
+  expect(await send('other', 'PUT', '/api/admin/ezviz', ezvizKeys('y'))).toBe(204);
   const camera = await as.other.post('/api/admin/cameras', { data: { name: 'Pos Y', serial: 'YCAMERA01' } });
   theirs.camera = (await camera.json()).id;
   theirs.proof = await upload('otherResident', '/api/payments/upload-url', 'image/png');

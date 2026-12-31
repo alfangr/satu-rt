@@ -44,6 +44,10 @@ export function activityTitle({ action, entity, count, subjects }: ActivityEntry
       return 'Mengubah pengaturan iuran';
     case 'settings UPDATE_QRIS':
       return 'Mengganti gambar QRIS';
+    case 'settings UPDATE_EZVIZ':
+      return 'Menghubungkan akun Ezviz';
+    case 'settings DELETE_EZVIZ':
+      return 'Memutus akun Ezviz';
     case 'camera CREATE':
       return 'Menambah kamera';
     case 'camera DELETE':

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cameraSource, newCameraSchema } from './camera.js';
+import { cameraSource, ezvizAccountSchema, newCameraSchema } from './camera.js';
 
 describe('newCameraSchema', () => {
   it('cleans the serial number and allows an empty code', () => {
@@ -14,6 +14,14 @@ describe('newCameraSchema', () => {
     for (const bad of [{ serial: 'ABC123/1.live' }, { verifyCode: 'a@b.com' }]) {
       expect(newCameraSchema.safeParse({ name: 'Pos', serial: 'ABC123456', ...bad }).success).toBe(false);
     }
+  });
+});
+
+describe('ezvizAccountSchema', () => {
+  it('needs both keys copied in full', () => {
+    const keys = { appKey: 'a'.repeat(32), appSecret: 'b'.repeat(32) };
+    expect(ezvizAccountSchema.safeParse(keys).success).toBe(true);
+    expect(ezvizAccountSchema.safeParse({ ...keys, appSecret: 'b b' }).success).toBe(false);
   });
 });
 

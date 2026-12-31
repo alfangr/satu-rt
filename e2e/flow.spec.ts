@@ -236,22 +236,42 @@ test('a camera added by an admin appears in the resident menu', async () => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(`${admin}/cctv`);
   await page.getByRole('button', { name: 'Tambah kamera' }).click();
-  await page.getByLabel('Nama lokasi').fill('Pos satpam');
-  await page.getByLabel('Nomor seri Ezviz atau link video').fill('abc123456');
-  await page.getByRole('button', { name: 'Simpan' }).click();
+  // Not connected yet: the admin is asked what they can see, and only then for keys.
+  const press = (name: string | RegExp) => dialog(page).getByRole('button', { name }).click();
+  await press(/^Belum ada/);
+  await expect(dialog(page).getByRole('button', { name: 'Kamera sudah terpasang, lanjutkan' })).toBeVisible();
+  await press('Kembali');
+  await press(/^Sudah ada/);
+  await press(/^Merek lain/);
+  await expect(dialog(page).getByText('baru bisa menampilkan kamera Ezviz')).toBeVisible();
+  await press('Kembali');
+  await press(/^Ezviz/);
+  await press('Saya sudah punya dua kodenya');
+  await dialog(page).getByLabel('AppKey').fill('wrong'.padEnd(32, '0'));
+  await dialog(page).getByLabel('AppSecret').fill('s'.repeat(32));
+  await dialog(page).getByRole('button', { name: 'Hubungkan' }).click();
+  await expect(dialog(page).getByText('Ezviz menolak kunci ini.')).toBeVisible();
+  await dialog(page).getByLabel('AppKey').fill('key1'.padEnd(32, '9'));
+  await dialog(page).getByRole('button', { name: 'Hubungkan' }).click();
+  // Then the cameras of the account, to pick from.
+  await dialog(page).getByRole('button', { name: /Gerbang/ }).click();
+  await dialog(page).getByLabel('Nama lokasi').fill('Pos satpam');
+  await dialog(page).getByRole('button', { name: 'Simpan' }).click();
   await expect(page.getByText('Nomor seri ABC123456')).toBeVisible();
+  await expect(page.getByText('AppKey berakhiran 9999')).toBeVisible();
   await page.screenshot({ path: 'test-results/shots/admin-cctv.png', fullPage: true });
 
   const resident = pages.resident!;
   await resident.goto('http://localhost:3100/');
   await resident.getByRole('navigation', { name: 'Menu utama' }).getByRole('link', { name: 'CCTV' }).click();
   await resident.getByRole('button', { name: /Pos satpam/ }).click();
-  // The test stack has no EZVIZ keys, so the page says the camera cannot play.
-  await expect(resident.getByText('Kamera belum bisa diputar. Coba lagi nanti.')).toBeVisible();
+  await expect(resident.getByRole('button', { name: 'Tutup video' })).toBeVisible();
   await resident.screenshot({ path: 'test-results/shots/resident-cctv.png' });
   await resident.getByRole('button', { name: 'Tutup video' }).click();
   await expect(resident.getByText('Pilih lokasi untuk menonton.')).toBeVisible();
   expect(await status(resident, '/api/admin/cameras')).toBe(403);
+  expect(await status(resident, '/api/admin/ezviz')).toBe(403);
+
 });
 
 test('an admin moves between the dashboard and the resident view', async () => {

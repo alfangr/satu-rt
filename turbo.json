@@ -4,10 +4,7 @@
     "SUPABASE_URL",
     "SUPABASE_SECRET_KEY",
     "SESSION_SECRET",
-    "CRON_SECRET",
-    "EZVIZ_APP_KEY",
-    "EZVIZ_APP_SECRET",
-    "EZVIZ_API_DOMAIN"
+    "CRON_SECRET"
   ],
   "tasks": {
     "build": {

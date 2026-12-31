@@ -38,8 +38,14 @@ SELECT admin_delete_camera(:'chair_c', :'camera');
 SELECT pg_temp.expect((SELECT count(*) = 0 FROM cameras), 'the admin of the RT can remove it');
 
 SELECT admin_add_camera(:'chair_c', 'Masjid', 'ABC123456', 'ABCDEF');
+SELECT admin_save_ezviz(:'chair_c', 'key-c', 'sealed', 'https://isgpopen.ezvizlife.com');
+SELECT admin_save_ezviz(:'chair_c', 'key-c2', 'sealed', 'https://isgpopen.ezvizlife.com');
+SELECT pg_temp.expect((SELECT count(*) = 1 FROM ezviz_accounts WHERE rt_id = :'rt_c' AND app_key = 'key-c2'), 'one account per RT, replaced on save');
+SELECT admin_delete_ezviz(:'chair_d');
+SELECT pg_temp.expect((SELECT count(*) = 1 FROM ezviz_accounts), 'another RT cannot disconnect it');
 UPDATE rts SET is_active = false WHERE id = :'rt_c';
 SELECT superadmin_delete_rt('00000000-0000-0000-0000-00000000006a', :'rt_c', 'RT C');
 SELECT pg_temp.expect((SELECT count(*) = 0 FROM cameras), 'deleting an RT removes its cameras');
+SELECT pg_temp.expect((SELECT count(*) = 0 FROM ezviz_accounts), 'and its EZVIZ account');
 
 ROLLBACK;

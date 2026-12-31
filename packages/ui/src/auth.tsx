@@ -31,6 +31,7 @@ export async function api<T>(path: string, body?: unknown, method = body ? 'POST
 export const errorMessages: Record<ErrorCode | 'NETWORK', string> = {
   NOT_FOUND: 'Data tidak ditemukan.',
   DUPLICATE_CAMERA: 'Kamera dengan nomor seri ini sudah terdaftar.',
+  EZVIZ_REJECTED: 'Ezviz menolak kunci ini. Periksa AppKey, AppSecret, dan wilayahnya.',
   CAMERA_UNAVAILABLE: 'Kamera belum bisa diputar. Coba lagi nanti.',
   RT_ACTIVE: 'Nonaktifkan RT dulu sebelum menghapus.',
   ALREADY_REVERSED: 'Transaksi ini sudah dibatalkan.',
